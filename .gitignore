@@ -1,0 +1,9 @@
+dist/
+__pycache__/
+.dev.vars*
+.env*
+*.sqlite*
+node_modules/
+.wrangler/
+wrangler.local.json
+!.dev.vars.example

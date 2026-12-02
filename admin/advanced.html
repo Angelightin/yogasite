@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Редактор · Студия йоги</title>
+  <link rel="icon" href="/assets/logo.svg">
+  <link rel="stylesheet" href="/admin/editor.css">
+  <script src="/admin/editor.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/admin" aria-label="Редактор сайта">
+      <img src="/assets/logo.svg" alt="" width="43" height="43">
+      <span><strong>Студия йоги</strong><small>Редактор сайта</small></span>
+    </a>
+    <div class="top-actions">
+      <button type="button" class="button subtle" id="browse-media">Медиатека</button>
+      <a class="button subtle visit" href="/" target="_blank" rel="noopener">Открыть сайт</a>
+      <button type="button" class="button primary" id="new-page">Новая страница</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <aside class="navigation" aria-label="Страницы сайта">
+      <div class="sidebar-head">
+        <h2>Страницы</h2>
+        <label class="sr-only" for="find-page">Поиск страниц</label>
+        <input id="find-page" type="search" placeholder="Найти страницу…">
+        <button type="button" class="button subtle compact" id="page-trash" aria-pressed="false">Корзина страниц</button>
+      </div>
+      <nav id="page-list" aria-label="Список страниц"><p class="muted list-empty">Загружаем страницы…</p></nav>
+    </aside>
+    <section class="workarea" aria-label="Редактирование страницы">
+      <div class="editor-top" id="editor-top" hidden>
+        <div class="page-identity">
+          <div class="page-status" id="page-status"></div>
+          <h1 id="page-title"></h1>
+          <span id="page-path" class="path"></span>
+        </div>
+        <div class="edit-actions">
+          <button type="button" class="button subtle" id="show-settings" aria-label="Свойства страницы">Свойства</button>
+          <button type="button" class="button subtle" id="show-history">История</button>
+          <button type="button" class="button subtle danger" id="trash-page" hidden>Удалить страницу</button>
+          <button type="button" class="button subtle" id="toggle-preview" aria-pressed="false">Предпросмотр</button>
+          <button type="button" class="button secondary" id="save-draft">Сохранить</button>
+          <button type="button" class="button primary" id="publish">Опубликовать</button>
+        </div>
+      </div>
+      <div class="empty-view" id="empty-view">
+        <h1>Сайт под рукой</h1>
+        <p>Выберите страницу, чтобы редактировать её блоки.</p>
+      </div>
+      <div class="empty-view" id="trash-state" hidden><h2>Страница в корзине</h2><p>Восстановите её, чтобы продолжить редактирование.</p></div>
+      <div class="editor-columns" id="editor-columns" hidden>
+        <div class="edit-panel">
+          <section class="block-panel" aria-label="Блоки страницы">
+            <div class="section-top">
+              <h2>Блоки</h2><div class="block-control"><button type="button" class="button subtle compact" id="block-trash" aria-pressed="false">Корзина блоков</button><button type="button" class="button subtle compact" id="add-block">Добавить блок</button></div>
+            </div>
+            <div id="blocks" class="block-list"></div>
+          </section>
+          <section class="fields-panel" id="fields-panel" aria-label="Поля блока">
+            <div class="section-top">
+              <h2 id="fields-heading">Поля блока</h2>
+              <input id="find-field" type="search" aria-label="Поиск по тексту блока" placeholder="Поиск по блоку…">
+            </div>
+            <div id="fields"></div>
+          </section>
+        </div>
+        <section class="preview-panel" id="preview-panel" hidden aria-label="Предпросмотр">
+          <div class="section-top"><h2>Черновик</h2><div class="preview-actions">
+            <button type="button" class="button subtle compact" id="preview-mobile" aria-pressed="false">Телефон</button>
+            <button type="button" class="button subtle compact" id="refresh-preview">Обновить</button>
+            <a class="button subtle compact" id="preview-external" href="/" target="_blank" rel="noopener">На весь экран</a>
+          </div></div>
+          <div class="frame-wrap"><iframe id="preview-frame" title="Предпросмотр сайта"></iframe></div>
+          <p class="muted preview-help">Выберите блок на странице, чтобы открыть его поля.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <p id="notification" class="notification" role="status" hidden></p>
+  <dialog id="dialog">
+    <div class="dialog-top">
+      <h2 id="dialog-title"></h2>
+      <button type="button" class="button icon" id="close-dialog" aria-label="Закрыть">×</button>
+    </div>
+    <div id="dialog-body"></div>
+  </dialog>
+</body>
+</html>

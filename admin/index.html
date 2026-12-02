@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Управление студией йоги</title>
+  <link rel="icon" href="/assets/logo.svg">
+  <link rel="stylesheet" href="/admin/studio.css">
+  <script src="/admin/studio-ui.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/admin" aria-label="Управление студией йоги">
+      <img src="/assets/logo.svg" alt="" width="42" height="42">
+      <div><strong>Студия йоги</strong><small>Управление сайтом</small></div>
+    </a>
+    <a href="/" class="button secondary" target="_blank" rel="noopener">Открыть сайт</a>
+  </header>
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="tabs" aria-label="Разделы редактора">
+        <button type="button" data-tab="events">Мероприятия</button>
+        <button type="button" data-tab="schedule">Расписание</button>
+        <button type="button" data-tab="teachers">Преподаватели</button>
+        <button type="button" data-tab="photos">Изображения</button>
+        <button type="button" data-tab="pages">Страницы</button>
+      </nav>
+      <div>
+        <a class="advanced" href="/admin/advanced">Расширенный редактор</a>
+        <form method="post" action="/admin/logout"><button class="button minor" type="submit">Выйти</button></form>
+      </div>
+    </aside>
+    <main id="main">
+      <div class="section-head">
+        <div><h1 id="heading">Мероприятия</h1><p id="subtitle"></p></div>
+        <button type="button" class="button primary" id="create" hidden></button>
+      </div>
+      <div id="tools" class="toolbar" hidden></div>
+      <div id="view" aria-live="polite"><p class="empty">Загрузка…</p></div>
+    </main>
+  </div>
+  <dialog id="edit" aria-labelledby="edit-title">
+    <header class="dialog-head"><h2 id="edit-title"></h2><button class="close" type="button" id="dismiss" aria-label="Закрыть">×</button></header>
+    <div id="dialog-content"></div>
+  </dialog>
+  <p id="notice" role="status" hidden></p>
+</body>
+</html>

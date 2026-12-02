@@ -1,0 +1,672 @@
+{
+  "pages": {
+    "/": {
+      "title": "Главная"
+    },
+    "/o-studii": {
+      "title": "О студии"
+    },
+    "/zal": {
+      "title": "Наш зал"
+    },
+    "/istoriya-studii": {
+      "title": "История студии"
+    },
+    "/pravila-poseshcheniya": {
+      "title": "Правила посещения"
+    },
+    "/rekviziti": {
+      "title": "Реквизиты"
+    },
+    "/contacts": {
+      "title": "Контакты"
+    },
+    "/programms": {
+      "title": "Программы и классы"
+    },
+    "/telesno-orient": {
+      "title": "Телесно-ориентированные практики"
+    },
+    "/raspisanie": {
+      "title": "Расписание"
+    },
+    "/ceni": {
+      "title": "Цены"
+    },
+    "/programms/йога-айенгара-начальный-i-и-ii": {
+      "title": "Йога Айенгара начальный I и II",
+      "label": "Начальный I и II",
+      "description": "Новичкам и тем, кто уже знаком с базовыми асанами. Последовательно осваиваем позы стоя и учимся пользоваться опорами.",
+      "image": "practice-class",
+      "index": 0
+    },
+    "/programms/йога-айенгара-70": {
+      "title": "Йога Айенгара 70+",
+      "label": "Йога Айенгара 70+",
+      "description": "Практика в спокойном темпе для старшего возраста. В программе студии используются стулья и другие опоры.",
+      "image": "practice-group",
+      "index": 1
+    },
+    "/programms/йога-айенгара-здоровая-спина": {
+      "title": "Йога Айенгара Здоровая спина",
+      "label": "Здоровая спина",
+      "description": "Занятие для тех, кому важно двигаться мягко и спокойно. Опоры помогают подобрать посильный вариант позы.",
+      "image": "studio-props",
+      "index": 2
+    },
+    "/programms/йога-айенгара-для-здоровья": {
+      "title": "Йога Айенгара для здоровья",
+      "label": "Йога Айенгара для здоровья",
+      "description": "Мягкая практика с адаптацией поз и нагрузки под участника. Перед первым визитом можно обсудить запрос с преподавателем.",
+      "image": "practice-hero",
+      "index": 3
+    },
+    "/programms/йога-айенгара-женский-класс": {
+      "title": "Йога Айенгара женский класс",
+      "label": "Женский класс",
+      "description": "Практика йоги Айенгара с вниманием к состоянию и индивидуальным особенностям участниц.",
+      "image": "practice-ropes",
+      "index": 4
+    },
+    "/programms/йога-айенгара-для-беременных": {
+      "title": "Йога Айенгара для беременных",
+      "label": "Йога для беременных",
+      "description": "Класс с адаптацией поз и опорами. Перед записью обсудите условия участия со студией.",
+      "image": "studio-hall",
+      "index": 5
+    },
+    "/programms/йога-айенгара-ознокомительный-класс": {
+      "title": "Йога Айенгара ознакомительный класс",
+      "label": "Ознакомительный класс",
+      "description": "Первый шаг в йоге Айенгара. Вы познакомитесь с залом, базовыми позами и оборудованием.",
+      "image": "practice-group",
+      "index": 6
+    },
+    "/programms/индивидуальные-занятия": {
+      "title": "Индивидуальные занятия",
+      "label": "Индивидуальные занятия",
+      "description": "Практика один на один. Преподаватель поможет выбрать темп, упражнения и опоры под вашу задачу.",
+      "image": "practice-individual",
+      "index": 7
+    },
+    "/programms/йога-классическая": {
+      "title": "МФР + суставная гимнастика",
+      "label": "МФР и суставная гимнастика",
+      "description": "Класс объединяет миофасциальный релиз и упражнения на подвижность суставов.",
+      "image": "studio-props",
+      "index": 8
+    },
+    "/programms/пилатес": {
+      "title": "Пилатес",
+      "label": "Пилатес",
+      "description": "Последовательные упражнения на контроль движений и работу мышц.",
+      "image": "practice-ropes",
+      "index": 9
+    },
+    "/programms/йога-айенгара-основной-класс": {
+      "title": "Йога Айенгара основной класс",
+      "label": "Основной класс",
+      "description": "Для продолжающих. Более подробная работа с позами стоя, сидя и перевёрнутыми позами.",
+      "image": "practice-ropes",
+      "index": 10
+    },
+    "/programms/групповая-телесная-терапия": {
+      "title": "Групповая телесная терапия",
+      "label": "Групповая телесная терапия",
+      "description": "Групповая практика. Формат и условия первого посещения можно уточнить у студии.",
+      "image": "practice-hero",
+      "index": 11
+    },
+    "/schedule_item/487": {
+      "title": "Занятие в расписании"
+    },
+    "/schedule_item/488": {
+      "title": "Занятие в расписании"
+    },
+    "/schedule_item/489": {
+      "title": "Занятие в расписании"
+    },
+    "/schedule_item/490": {
+      "title": "Занятие в расписании"
+    },
+    "/schedule_item/491": {
+      "title": "Йога Айенгара для здоровья"
+    },
+    "/schedule_item/494": {
+      "title": "Занятие в расписании"
+    },
+    "/schedule_item/495": {
+      "title": "Занятие в расписании"
+    },
+    "/schedule_item/496": {
+      "title": "Занятие в расписании"
+    },
+    "/schedule_item/497": {
+      "title": "Занятие в расписании"
+    },
+    "/schedule_item/554": {
+      "title": "Занятие в расписании"
+    },
+    "/schedule_item/555": {
+      "title": "Занятие в расписании"
+    },
+    "/schedule_item/598": {
+      "title": "Занятие в расписании"
+    },
+    "/price_package/374": {
+      "title": "Абонемент на 4 занятия по 1,5 часа",
+      "label": "4 занятия",
+      "minutes": 90,
+      "price": "2 600"
+    },
+    "/price_package/abonement-na-4-zanyatiya": {
+      "title": "Абонемент на 8 занятий по 1,5 часа",
+      "label": "8 занятий",
+      "minutes": 90,
+      "price": "5 100"
+    },
+    "/price_package/abonement-na-4-zanyatiya-2": {
+      "title": "Разовое занятие 1,5 часа",
+      "label": "Разовое занятие",
+      "minutes": 90,
+      "price": "700"
+    },
+    "/price_package/abonement-na-4-zanyatiya-3": {
+      "title": "Абонемент на 8 занятий (по 1 часу)",
+      "label": "8 занятий",
+      "minutes": 60,
+      "price": "3 540"
+    },
+    "/price_package/abonement-na-4-zanyatiya-4": {
+      "title": "Абонемент на 4 занятия (по 1 часу)",
+      "label": "4 занятия",
+      "minutes": 60,
+      "price": "1 900"
+    },
+    "/price_package/abonement-na-4-zanyatiya-5": {
+      "title": "Разовое занятие ( 1 час)",
+      "label": "Разовое занятие",
+      "minutes": 60,
+      "price": "500"
+    },
+    "/price_package/abonement-na-4-zanyatiya-6": {
+      "title": "Первое пробное занятие",
+      "label": "Первое пробное",
+      "minutes": null,
+      "price": "350"
+    },
+    "/teacher": {
+      "title": "Преподаватели"
+    },
+    "/review": {
+      "title": "Отзывы"
+    },
+    "/teacher/lopareva-natalya-aleksandrovna": {
+      "title": "Наталья Лопарёва",
+      "description": "Сертифицированный преподаватель Introductory II. Практикует йогу Айенгара с 2010 года.",
+      "image": "natalia",
+      "scope": "Йога Айенгара",
+      "index": 0
+    },
+    "/teacher/505": {
+      "title": "Алёна Алёшечкина",
+      "description": "Телесный терапевт. Работает с психосоматическим массажем и танатотерапией.",
+      "image": "alena",
+      "scope": "Телесные практики",
+      "index": 1
+    },
+    "/teacher/расковалова-татьяна": {
+      "title": "Татьяна Расковалова",
+      "description": "Инструктор по пилатесу, йоге и функциональному тренингу.",
+      "image": "tatiana",
+      "scope": "Пилатес и йога",
+      "index": 2
+    },
+    "/review/занятия-мне-необходимы-и-не-только-д": {
+      "title": "Впечатления от подготовительного курса",
+      "author": "Светлана Котегова",
+      "quote": "Я занималась на подготовительном курсе в Уральском центре Айенгар йоги. Занятия мне очень понравились. Я почувствовала на своем опыте, что такие занятия мне необходимы и не только для тела, но и для духовного развития. Я по-другому стала чувствовать, осознавать свое тело, поднялось настроение."
+    },
+    "/review/otlichnye-prepodavateli-i-atmosfera": {
+      "title": "Отличные преподаватели и атмосфера",
+      "author": "Анна Петрова",
+      "quote": "Занимаюсь в студии уже полгода. Преподаватели очень профессиональные, объясняют все детально. Атмосфера в зале очень приятная и расслабляющая. Чувствую значительные улучшения в гибкости и общем самочувствии."
+    },
+    "/review/joga-pomogla-spravitsya-so-stressom": {
+      "title": "Йога помогла справиться со стрессом",
+      "author": "Михаил Иванов",
+      "quote": "Пришел в студию из-за постоянного стресса на работе. За несколько месяцев практики научился расслабляться и контролировать свое состояние. Теперь йога стала неотъемлемой частью моей жизни."
+    },
+    "/review/прекрасное-место-для-занятий-йогой": {
+      "title": "Прекрасное место для занятий",
+      "author": "Елена Смирнова",
+      "quote": "Студия оснащена всем необходимым для комфортных занятий. Преподаватели внимательные и опытные. Особенно нравится индивидуальный подход к каждому ученику. Рекомендую всем, кто хочет начать заниматься йогой."
+    },
+    "/review/улучшилась-осанка-и-общее-самочувств": {
+      "title": "Улучшилось общее самочувствие",
+      "author": "Дмитрий Козлов",
+      "quote": "Занимаюсь йогой Айенгара уже год. Заметил значительные улучшения в осанке, исчезли боли в спине. Преподаватели помогают правильно выполнять асаны, что очень важно для получения максимальной пользы от практики."
+    },
+    "/review/отзыв-от-екатерины-евстигнеевой": {
+      "title": "Впечатления от занятий у Натальи",
+      "author": "Екатерина Евстигнеева",
+      "quote": "Все супер! Очень нравится ходить на йогу к Наталье, занимаюсь здесь уже год, моя поясница и спина благодарят каждое занятие. Я в восторге, буду и дальше ходить)"
+    },
+    "/review/586": {
+      "title": "После йоги хочется жить",
+      "author": "Людмила",
+      "quote": "После йоги хочется жить. Ощущаешь себя молодой и сильной."
+    },
+    "/yoga-content": {
+      "title": "О йоге"
+    },
+    "/o-joge-ajengara": {
+      "title": "О йоге Айенгара"
+    },
+    "/istoriya-yogi-ayengara": {
+      "title": "История йоги Айенгара"
+    },
+    "/article": {
+      "title": "Статьи"
+    },
+    "/novosti": {
+      "title": "Новости"
+    },
+    "/poleznye-ssylki": {
+      "title": "Полезные ссылки"
+    },
+    "/faq": {
+      "title": "Ответы на вопросы"
+    },
+    "/yoga-content/istoriya-jogi-ajengara": {
+      "title": "История йоги Айенгара"
+    },
+    "/yoga-content/osobennosti-jogi-ajengara": {
+      "title": "Особенности йоги Айенгара"
+    },
+    "/article/polza-jogi-dlya-zdorovya": {
+      "title": "Польза йоги для здоровья",
+      "label": "Польза йоги для здоровья",
+      "description": "Как физическая практика, дыхание и внимание соединяются на занятии.",
+      "image": "studio-hall",
+      "index": 0
+    },
+    "/article/kak-nachat-zanimatsya-jogoj": {
+      "title": "Как начать заниматься йогой",
+      "label": "Как начать заниматься йогой",
+      "description": "Как выбрать первый класс, собраться на занятие и познакомиться с опорами.",
+      "image": "practice-hero",
+      "index": 1
+    },
+    "/article/йога-айенгара-азбука-для-начинающег": {
+      "title": "Йога Айенгара – азбука для начинающего",
+      "label": "Йога Айенгара для начинающих",
+      "description": "Что отличает метод и зачем преподаватель предлагает блоки, ремни и одеяла.",
+      "image": "practice-individual",
+      "index": 2
+    },
+    "/novosti/расписание-на-ноябрь": {
+      "title": "Расписание на ноябрь",
+      "index": 0,
+      "description": "Архивное сообщение об обновлении расписания.",
+      "image": "studio-hall"
+    },
+    "/novosti/семинар-выходного-дня": {
+      "title": "День открытых дверей 22 августа",
+      "index": 1,
+      "description": "Архивный анонс знакомства со студией йоги Айенгара.",
+      "image": "practice-hero"
+    },
+    "/poleznye-ssylki/yoga-journal": {
+      "title": "Yoga Journal",
+      "label": "Yoga Journal",
+      "description": "Международный журнал о йоге",
+      "domain": "yogajournal.com"
+    },
+    "/poleznye-ssylki/iyengar-yoga": {
+      "title": "Iyengar Yoga",
+      "label": "Iyengar Yoga",
+      "description": "Ресурс об айенгар-йоге",
+      "domain": "iynaus.org"
+    },
+    "/poleznye-ssylki/наш-telegram": {
+      "title": "Наш Telegram",
+      "label": "Наш Telegram",
+      "description": "Канал сообщества студии",
+      "domain": ""
+    },
+    "/faq/нужен-ли-опыт-для-занятий": {
+      "title": "Нужен ли опыт для занятий?",
+      "description": "Для знакомства с методом подойдёт ознакомительный класс. Начальный I и II помогает освоить базовые асаны."
+    },
+    "/faq/что-взять-с-собой": {
+      "title": "Что взять с собой?",
+      "description": "Возьмите удобную одежду. В зале есть коврики и опоры для практики."
+    },
+    "/faq/как-записаться": {
+      "title": "Как записаться?",
+      "description": "Выберите занятие в расписании. Если нужна помощь, позвоните в студию или напишите через форму обратной связи."
+    },
+    "/yoga-content/история-йоги-айенгара": {
+      "title": "История йоги Айенгара"
+    },
+    "/ssylki/kategoriya/resursy": {
+      "title": "Ресурсы"
+    },
+    "/ssylki/kategoriya/soobshchestvo": {
+      "title": "Сообщество"
+    },
+    "/price-category/klassy-po-90-minut": {
+      "title": "Классы по 90 минут"
+    },
+    "/price-category/klassy-po-60-minut": {
+      "title": "Классы по 60 минут"
+    },
+    "/practice-type/group-classes": {
+      "title": "Групповые занятия"
+    },
+    "/practice-type/individual-classes": {
+      "title": "Индивидуальные занятия"
+    },
+    "/practice-type/online-classes": {
+      "title": "Онлайн занятия"
+    },
+    "/practice-type/workshops": {
+      "title": "Мастер-классы"
+    },
+    "/practice-type/медитация": {
+      "title": "Медитация"
+    },
+    "/practice-type/massazh": {
+      "title": "Массаж"
+    },
+    "/novosti/kategoriya/obshchie": {
+      "title": "Общие новости"
+    },
+    "/yoga-direction/ayengara": {
+      "title": "О йоге Айенгара"
+    },
+    "/content-type/history": {
+      "title": "История"
+    },
+    "/author/admin": {
+      "title": "Архив автора"
+    }
+  },
+  "groups": [
+    [
+      "Страницы студии",
+      [
+        "/",
+        "/o-studii",
+        "/zal",
+        "/istoriya-studii",
+        "/pravila-poseshcheniya",
+        "/rekviziti",
+        "/contacts"
+      ]
+    ],
+    [
+      "Занятия и расписание",
+      [
+        "/programms",
+        "/telesno-orient",
+        "/raspisanie",
+        "/ceni",
+        "/programms/йога-айенгара-начальный-i-и-ii",
+        "/programms/йога-айенгара-70",
+        "/programms/йога-айенгара-здоровая-спина",
+        "/programms/йога-айенгара-для-здоровья",
+        "/programms/йога-айенгара-женский-класс",
+        "/programms/йога-айенгара-для-беременных",
+        "/programms/йога-айенгара-ознокомительный-класс",
+        "/programms/индивидуальные-занятия",
+        "/programms/йога-классическая",
+        "/programms/пилатес",
+        "/programms/йога-айенгара-основной-класс",
+        "/programms/групповая-телесная-терапия",
+        "/schedule_item/487",
+        "/schedule_item/488",
+        "/schedule_item/489",
+        "/schedule_item/490",
+        "/schedule_item/491",
+        "/schedule_item/494",
+        "/schedule_item/495",
+        "/schedule_item/496",
+        "/schedule_item/497",
+        "/schedule_item/554",
+        "/schedule_item/555",
+        "/schedule_item/598",
+        "/price_package/374",
+        "/price_package/abonement-na-4-zanyatiya",
+        "/price_package/abonement-na-4-zanyatiya-2",
+        "/price_package/abonement-na-4-zanyatiya-3",
+        "/price_package/abonement-na-4-zanyatiya-4",
+        "/price_package/abonement-na-4-zanyatiya-5",
+        "/price_package/abonement-na-4-zanyatiya-6"
+      ]
+    ],
+    [
+      "Преподаватели и отзывы",
+      [
+        "/teacher",
+        "/review",
+        "/teacher/lopareva-natalya-aleksandrovna",
+        "/teacher/505",
+        "/teacher/расковалова-татьяна",
+        "/review/занятия-мне-необходимы-и-не-только-д",
+        "/review/otlichnye-prepodavateli-i-atmosfera",
+        "/review/joga-pomogla-spravitsya-so-stressom",
+        "/review/прекрасное-место-для-занятий-йогой",
+        "/review/улучшилась-осанка-и-общее-самочувств",
+        "/review/отзыв-от-екатерины-евстигнеевой",
+        "/review/586"
+      ]
+    ],
+    [
+      "Метод, статьи и новости",
+      [
+        "/yoga-content",
+        "/o-joge-ajengara",
+        "/istoriya-yogi-ayengara",
+        "/article",
+        "/novosti",
+        "/poleznye-ssylki",
+        "/faq",
+        "/yoga-content/istoriya-jogi-ajengara",
+        "/yoga-content/osobennosti-jogi-ajengara",
+        "/article/polza-jogi-dlya-zdorovya",
+        "/article/kak-nachat-zanimatsya-jogoj",
+        "/article/йога-айенгара-азбука-для-начинающег",
+        "/novosti/расписание-на-ноябрь",
+        "/novosti/семинар-выходного-дня",
+        "/poleznye-ssylki/yoga-journal",
+        "/poleznye-ssylki/iyengar-yoga",
+        "/poleznye-ssylki/наш-telegram",
+        "/faq/нужен-ли-опыт-для-занятий",
+        "/faq/что-взять-с-собой",
+        "/faq/как-записаться",
+        "/yoga-content/история-йоги-айенгара"
+      ]
+    ],
+    [
+      "Архивы и категории",
+      [
+        "/ssylki/kategoriya/resursy",
+        "/ssylki/kategoriya/soobshchestvo",
+        "/price-category/klassy-po-90-minut",
+        "/price-category/klassy-po-60-minut",
+        "/practice-type/group-classes",
+        "/practice-type/individual-classes",
+        "/practice-type/online-classes",
+        "/practice-type/workshops",
+        "/practice-type/медитация",
+        "/practice-type/massazh",
+        "/novosti/kategoriya/obshchie",
+        "/yoga-direction/ayengara",
+        "/content-type/history",
+        "/author/admin"
+      ]
+    ]
+  ],
+  "classes": [
+    "/programms/йога-айенгара-начальный-i-и-ii",
+    "/programms/йога-айенгара-70",
+    "/programms/йога-айенгара-здоровая-спина",
+    "/programms/йога-айенгара-для-здоровья",
+    "/programms/йога-айенгара-женский-класс",
+    "/programms/йога-айенгара-для-беременных",
+    "/programms/йога-айенгара-ознокомительный-класс",
+    "/programms/индивидуальные-занятия",
+    "/programms/йога-классическая",
+    "/programms/пилатес",
+    "/programms/йога-айенгара-основной-класс",
+    "/programms/групповая-телесная-терапия"
+  ],
+  "teachers": [
+    "/teacher/lopareva-natalya-aleksandrovna",
+    "/teacher/505",
+    "/teacher/расковалова-татьяна"
+  ],
+  "reviews": [
+    "/review/занятия-мне-необходимы-и-не-только-д",
+    "/review/otlichnye-prepodavateli-i-atmosfera",
+    "/review/joga-pomogla-spravitsya-so-stressom",
+    "/review/прекрасное-место-для-занятий-йогой",
+    "/review/улучшилась-осанка-и-общее-самочувств",
+    "/review/отзыв-от-екатерины-евстигнеевой",
+    "/review/586"
+  ],
+  "articles": [
+    "/article/polza-jogi-dlya-zdorovya",
+    "/article/kak-nachat-zanimatsya-jogoj",
+    "/article/йога-айенгара-азбука-для-начинающег"
+  ],
+  "news": [
+    "/novosti/расписание-на-ноябрь",
+    "/novosti/семинар-выходного-дня"
+  ],
+  "resources": [
+    "/poleznye-ssylki/yoga-journal",
+    "/poleznye-ssylki/iyengar-yoga",
+    "/poleznye-ssylki/наш-telegram"
+  ],
+  "faq": [
+    "/faq/нужен-ли-опыт-для-занятий",
+    "/faq/что-взять-с-собой",
+    "/faq/как-записаться"
+  ],
+  "yoga": [
+    "/yoga-content/istoriya-jogi-ajengara",
+    "/yoga-content/osobennosti-jogi-ajengara"
+  ],
+  "prices": [
+    "/price_package/374",
+    "/price_package/abonement-na-4-zanyatiya",
+    "/price_package/abonement-na-4-zanyatiya-2",
+    "/price_package/abonement-na-4-zanyatiya-4",
+    "/price_package/abonement-na-4-zanyatiya-3",
+    "/price_package/abonement-na-4-zanyatiya-5",
+    "/price_package/abonement-na-4-zanyatiya-6"
+  ],
+  "schedule": [
+    {
+      "start": "08:00",
+      "end": "09:30",
+      "class": "/programms/йога-айенгара-начальный-i-и-ii",
+      "teacher": "/teacher/lopareva-natalya-aleksandrovna",
+      "day": "Пн"
+    },
+    {
+      "start": "18:00",
+      "end": "19:00",
+      "class": "/programms/йога-айенгара-ознокомительный-класс",
+      "teacher": "/teacher/lopareva-natalya-aleksandrovna",
+      "day": "Пн"
+    },
+    {
+      "start": "19:15",
+      "end": "20:45",
+      "class": "/programms/йога-айенгара-здоровая-спина",
+      "teacher": "/teacher/lopareva-natalya-aleksandrovna",
+      "day": "Пн"
+    },
+    {
+      "start": "08:00",
+      "end": "09:00",
+      "class": "/programms/йога-айенгара-начальный-i-и-ii",
+      "teacher": null,
+      "day": "Вт"
+    },
+    {
+      "start": "10:00",
+      "end": "11:15",
+      "class": "/programms/йога-айенгара-для-здоровья",
+      "teacher": null,
+      "day": "Вт"
+    },
+    {
+      "start": "18:00",
+      "end": "19:30",
+      "class": "/programms/йога-классическая",
+      "teacher": "/teacher/расковалова-татьяна",
+      "day": "Вт"
+    },
+    {
+      "start": "19:30",
+      "end": "20:30",
+      "class": "/programms/пилатес",
+      "teacher": "/teacher/расковалова-татьяна",
+      "day": "Вт"
+    },
+    {
+      "start": "18:00",
+      "end": "19:00",
+      "class": "/programms/йога-айенгара-начальный-i-и-ii",
+      "teacher": "/teacher/lopareva-natalya-aleksandrovna",
+      "day": "Ср"
+    },
+    {
+      "start": "19:15",
+      "end": "20:45",
+      "class": "/programms/йога-айенгара-ознокомительный-класс",
+      "teacher": "/teacher/lopareva-natalya-aleksandrovna",
+      "day": "Ср"
+    },
+    {
+      "start": "10:00",
+      "end": "11:15",
+      "class": "/programms/йога-айенгара-для-здоровья",
+      "teacher": "/teacher/lopareva-natalya-aleksandrovna",
+      "day": "Чт"
+    },
+    {
+      "start": "18:00",
+      "end": "19:30",
+      "class": "/programms/йога-классическая",
+      "teacher": "/teacher/расковалова-татьяна",
+      "day": "Чт"
+    },
+    {
+      "start": "19:30",
+      "end": "20:30",
+      "class": "/programms/пилатес",
+      "teacher": "/teacher/расковалова-татьяна",
+      "day": "Чт"
+    },
+    {
+      "start": "08:00",
+      "end": "09:30",
+      "class": "/programms/йога-айенгара-начальный-i-и-ii",
+      "teacher": "/teacher/lopareva-natalya-aleksandrovna",
+      "day": "Пт"
+    },
+    {
+      "start": "13:00",
+      "end": "14:30",
+      "class": "/programms/йога-айенгара-для-беременных",
+      "teacher": "/teacher/lopareva-natalya-aleksandrovna",
+      "day": "Пт"
+    }
+  ]
+}
