@@ -1,8 +1,9 @@
 {
-  "name": "yogastudio96",
+  "name": "yogasite",
   "main": "./dist/server/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "keep_vars": true,
   "preview_urls": false,
   "build": { "command": "node worker/build.mjs" },
   "assets": {
@@ -15,12 +16,11 @@
     {
       "binding": "DB",
       "database_name": "yogastudio96",
-      "database_id": "00000000-0000-4000-8000-000000000001",
       "migrations_dir": "./drizzle"
     }
   ],
   "kv_namespaces": [
-    { "binding": "MEDIA", "id": "00000000000000000000000000000001" }
+    { "binding": "MEDIA" }
   ],
   "ratelimits": [
     {

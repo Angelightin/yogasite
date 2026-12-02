@@ -4,6 +4,16 @@
 
 ## Как опубликовать на бесплатном хостинге
 
+### Через GitHub в Cloudflare
+
+1. В Cloudflare выберите **Workers & Pages → Create application → Import a repository** и подключите этот репозиторий. Имя Worker — `yogasite`.
+2. Оставьте команду публикации `npx wrangler deploy`. Wrangler подключит D1 и KV, а при первом открытии сайта в базе появится опубликованное содержимое. [Автоматическое создание ресурсов](https://developers.cloudflare.com/changelog/post/2025-10-24-automatic-resource-provisioning/)
+3. В настройках Worker откройте **Settings → Variables and Secrets** и добавьте секрет `ADMIN_PASSWORD`. Задайте пароль длиной от 16 символов. С ним можно войти в `/admin`.
+
+Если сборка сообщает об отсутствии прав на D1, в **Settings → Build → API token** выберите токен с разрешением **Account → D1 → Edit**. Права на публикацию Worker и управление KV должны быть у того же токена. Можно также выполнить первую публикацию из терминала с инструкцией ниже. [Разрешения токена сборки](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token)
+
+### Из терминала
+
 1. Создайте бесплатный аккаунт Cloudflare и установите [Node.js 24 LTS](https://nodejs.org/).
 2. Скачайте ZIP и распакуйте его. Откройте терминал в папке с этим файлом и выполните команды по очереди.
 

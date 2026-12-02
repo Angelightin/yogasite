@@ -535,6 +535,7 @@ async function cmsApi(request, url, env) {
   const key = url.searchParams.get('key');
   const read = request.method === 'GET';
   if (!read) assertSameOrigin(request,url);
+  await initializeDatabase(db(env));
   if (route.startsWith('/api/cms/studio/')) return studioApi(request,url,env);
   if (read && route === '/api/cms/list') return json(await listDocs(env));
   if (read && route === '/api/cms/doc') return json(await details(env,key));
@@ -577,6 +578,7 @@ async function routeRequest(request, env) {
   }
   if (path.startsWith('/media/')) return publicMedia(path,env);
   if (path === '/style.css' || path === '/app.js' || path.startsWith('/assets/')) return env.ASSETS.fetch(request);
+  await initializeDatabase(db(env));
   return htmlResponse(await contentPage(env,cleanRoute(path)));
 }
 
