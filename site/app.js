@@ -1,3 +1,11 @@
+const studioIdentity = document.querySelector('.topline .location');
+if (studioIdentity && !studioIdentity.querySelector('.studio-name')) {
+  const studioName = document.createElement('span');
+  studioName.className = 'studio-name';
+  studioName.textContent = 'Студия йоги Натальи Лопарёвой';
+  studioIdentity.prepend(studioName);
+}
+
 const menu = document.querySelector('.menu-btn');
 const sheet = document.querySelector('#navsheet');
 function setMenu(open) {
