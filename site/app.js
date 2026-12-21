@@ -1,11 +1,3 @@
-const studioIdentity = document.querySelector('.topline .location');
-if (studioIdentity && !studioIdentity.querySelector('.studio-name')) {
-  const studioName = document.createElement('span');
-  studioName.className = 'studio-name';
-  studioName.textContent = 'Студия йоги Натальи Лопарёвой';
-  studioIdentity.prepend(studioName);
-}
-
 const menu = document.querySelector('.menu-btn');
 const sheet = document.querySelector('#navsheet');
 function setMenu(open) {
@@ -22,7 +14,7 @@ document.addEventListener('keydown', event => {
 });
 const booking = document.querySelector('#booking');
 document.querySelectorAll('.book').forEach(button => button.addEventListener('click', () => booking ? booking.showModal() : location.assign('/pages/zapis')));
-booking?.querySelector('.dismiss').addEventListener('click', () => booking.close());
+booking?.querySelector('.dismiss')?.addEventListener('click', () => booking.close());
 booking?.addEventListener('click', event => {
   if (event.target !== booking) return;
   const box = booking.getBoundingClientRect();
@@ -133,9 +125,114 @@ if (schedulePanel) {
     });
   }
   filters.forEach(filter => filter.addEventListener('change', updateSchedule));
-  schedulePanel.querySelector('[data-reset-filters]').addEventListener('click', () => {
+  schedulePanel.querySelector('[data-reset-filters]')?.addEventListener('click', () => {
     filters.forEach(filter => { filter.value = ''; });
     updateSchedule();
   });
 }
 
+
+/* Public presentation only; leave site templates and CMS field IDs intact. */
+const studioLocation = document.querySelector('.topline .location');
+if (studioLocation && !studioLocation.querySelector('.studio-name')) {
+  const name = document.createElement('span');
+  name.className = 'studio-name';
+  name.textContent = 'Студия йоги Натальи Лопарёвой';
+  studioLocation.prepend(name);
+}
+
+const sentenceSplitter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ru', {granularity:'sentence'}) : null;
+function makeParagraph(text) {
+  const paragraph = document.createElement('p');
+  paragraph.textContent = text;
+  return paragraph;
+}
+function sentenceList(text) {
+  return sentenceSplitter ? Array.from(sentenceSplitter.segment(text), part => part.segment.trim()).filter(Boolean) : [text];
+}
+function paragraphGroups(sentences, size = 2) {
+  const groups = [];
+  for (let i=0; i<sentences.length; i+=size) groups.push(makeParagraph(sentences.slice(i,i+size).join(' ')));
+  return groups;
+}
+document.querySelectorAll('.source-content p, .readable p, .studio p').forEach(paragraph => {
+  if (paragraph.children.length || paragraph.textContent.length < 430 || paragraph.parentElement.matches('figcaption')) return;
+  const sentences = sentenceList(paragraph.textContent.replace(/\s+/g,' ').trim());
+  if (sentences.length < 4) return;
+  const groups = paragraphGroups(sentences,3);
+  paragraph.textContent = groups.shift().textContent;
+  paragraph.after(...groups);
+});
+
+const newsTrack = document.querySelector('#announcements .directory-grid');
+const newsCards = newsTrack ? Array.from(newsTrack.querySelectorAll(':scope > a.directory-card')) : [];
+if (newsCards.length > 1) {
+  newsTrack.classList.add('news-track');
+  newsTrack.setAttribute('role','group');
+  newsTrack.setAttribute('aria-label','Лента анонсов студии');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const controls = document.createElement('div');
+  controls.className = 'news-controls';
+  const indicator = document.createElement('span');
+  indicator.className = 'news-index';
+  function button(label, content, className = '') {
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = className;
+    el.setAttribute('aria-label', label); el.textContent = content;
+    return el;
+  }
+  const previous = button('Предыдущий анонс','‹','circle news-step');
+  const next = button('Следующий анонс','›','circle news-step');
+  controls.append(previous, indicator, next);
+  newsTrack.after(controls);
+  let current=0, timer=0, auto=!motion.matches, inView=false, hovered=false;
+  function update() { indicator.textContent=(current+1)+' из '+newsCards.length; }
+  function position(card) { return card.offsetLeft - newsCards[0].offsetLeft; }
+  function show(index, manual=false) {
+    if (manual) { auto=false;  }
+    current=(index+newsCards.length)%newsCards.length;
+    newsTrack.scrollTo({left:position(newsCards[current]),behavior:motion.matches?'instant':'smooth'});
+    update();
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (auto && inView && !hovered && !document.hidden && !newsTrack.contains(document.activeElement)) {
+      timer=setTimeout(()=>{auto=false;show(current+1);},7000);
+    }
+  }
+  let ticking=false;
+  newsTrack.addEventListener('scroll',()=>{
+    if (ticking) return;
+    ticking=true; requestAnimationFrame(()=>{
+      ticking=false;
+      current=newsCards.reduce((best,card,i)=>Math.abs(position(card)-newsTrack.scrollLeft)<Math.abs(position(newsCards[best])-newsTrack.scrollLeft)?i:best,0);
+      update();
+    });
+  },{passive:true});
+  const stopAuto=()=>{auto=false;schedule();};
+  newsTrack.addEventListener('pointerdown',stopAuto,{passive:true});
+  newsTrack.addEventListener('wheel',event=>{if(Math.abs(event.deltaX)>Math.abs(event.deltaY)) stopAuto();},{passive:true});
+  newsTrack.addEventListener('keydown',event=>{
+    const step={ArrowLeft:-1,ArrowRight:1}[event.key];
+    if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const index=(current+step+newsCards.length)%newsCards.length;
+    newsCards[index].focus({preventScroll:true});
+    show(index,true);
+  });
+  previous.addEventListener('click',()=>show(current-1,true));
+  next.addEventListener('click',()=>show(current+1,true));
+  const newsSection=newsTrack.closest('section');
+  newsSection.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovered=true;schedule();}});
+  newsSection.addEventListener('pointerleave',()=>{hovered=false;schedule();});
+  newsTrack.addEventListener('focusin',schedule);
+  newsTrack.addEventListener('focusout',()=>requestAnimationFrame(schedule));
+  document.addEventListener('visibilitychange',schedule);
+  motion.addEventListener('change',()=>{if(motion.matches)stopAuto();});
+  if ('IntersectionObserver' in window) {
+    const observer=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule();},{threshold:.45});
+    observer.observe(newsTrack);
+  }
+  update();
+}
