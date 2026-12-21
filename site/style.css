@@ -136,3 +136,31 @@ dialog{border:1px solid var(--line);border-radius:12px 50px 12px 12px;background
 
 #announcements .directory-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
 #announcements .directory-card img{aspect-ratio:1.9;object-position:center 41%}
+
+/* Studio name and responsive header */
+.topline {column-gap:clamp(12px,1.65vw,27px);}
+.topline .mark {width:min(var(--logo-width),108px);}
+.topline .location {min-width:0;padding:5px 0 5px clamp(12px,1.5vw,22px);border-left:2px solid #d6e8f0;}
+.topline .location .studio-name {display:block;color:#173f54;font-size:clamp(1.05rem,1.7vw,1.42rem);font-weight:600;line-height:1.18;letter-spacing:-.025em;margin-bottom:.3rem;}
+.topline .location strong {font-size:.875rem;line-height:1.4;font-weight:600;}
+.topline .location span:not(.studio-name) {font-size:.81rem;line-height:1.4;margin-top:2px;}
+.topline .menu-btn {display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:50px;height:50px;gap:4px;border:1px solid var(--accent);border-radius:15px;background:var(--accent);color:white;box-shadow:0 3px 9px #0e5e9f26;transition:background .18s ease,box-shadow .18s ease;}
+.topline .menu-btn:hover,.topline .menu-btn[aria-expanded=true] {background:var(--accent);box-shadow:0 4px 11px #0e5e9f38;}
+.topline .menu-btn i:first-child,.topline .menu-btn i:last-child,.topline .menu-btn::before {display:block;width:21px;height:2px;flex:none;border-radius:2px;background:currentColor;transition:transform .18s ease,opacity .18s ease;}
+.topline .menu-btn::before {content:'';order:2;}
+.topline .menu-btn i:first-child {order:1;}
+.topline .menu-btn i:last-child {order:3;}
+.topline .menu-btn[aria-expanded=true]::before {opacity:0;}
+.topline .menu-btn[aria-expanded=true] i:first-child {transform:translateY(6px) rotate(45deg);}
+.topline .menu-btn[aria-expanded=true] i:last-child {transform:translateY(-6px) rotate(-45deg);}
+@media (max-width:1120px) {.topline .wide{gap:clamp(11px,1.5vw,20px);}.topline .wide a{white-space:nowrap;}}
+@media (max-width:970px) {.topline .wide{display:none;}.topline .menu-btn{margin-left:auto;}}
+@media (max-width:680px) {
+  .topline{min-height:92px;column-gap:8px;padding-block:9px;}
+  .topline .mark{width:min(26vw,max(108px,var(--logo-width-mobile,108px)));}
+  .topline .location{flex:1;padding:3px 0 3px 9px;}
+  .topline .location .studio-name{font-size:clamp(1rem,4.3vw,1.25rem);line-height:1.2;overflow-wrap:anywhere;}
+  .topline .location strong{font-size:.74rem;line-height:1.28;}
+  .topline .location span:not(.studio-name){font-size:.73rem;line-height:1.22;}
+  .topline .menu-btn{width:46px;height:46px;border-radius:13px;}
+}
