@@ -384,8 +384,53 @@ async function loadPhotos() {
   }
 }
 
+function bannerEditor(){
+  const files=n('input',{type:'file',multiple:'',accept:'image/jpeg,image/webp,image/png,image/gif,video/mp4','aria-label':'Фото и видео баннера'});
+  const list=n('div',{style:'display:flex;flex-wrap:wrap;gap:12px'});
+  const status=n('p',{'aria-live':'polite'},'Загрузка…');
+  let urls=[];
+  const save=btn('Опубликовать баннер',async()=>{
+    save.disabled=files.disabled=true;
+    try{
+      await post('banner',{urls});
+      status.textContent='Баннер сохранён. Обновление может занять минуту.';
+    }catch(e){notify(e.message,true);}
+    finally{save.disabled=files.disabled=false;}
+  },'primary');
+  function draw(){
+    list.replaceChildren(...urls.map((src,i)=>n('div',{},
+      src.endsWith('.mp4')?n('video',{src,controls:'',width:180}):n('img',{src,width:180,alt:'Кадр '+(i+1)}),
+      n('div',{},btn('В начало',()=>{urls.unshift(...urls.splice(i,1));draw();}),
+      btn('Убрать',()=>{urls.splice(i,1);draw();})))));
+    status.textContent=urls.length?'Кадров в баннере — '+urls.length:'Будут показаны стандартные фотографии студии.';
+  }
+  save.disabled=files.disabled=true;
+  request('banner').then(data=>{urls=data.urls;draw();save.disabled=files.disabled=false;}).catch(e=>status.textContent=e.message);
+  files.onchange=async()=>{
+    const chosen=Array.from(files.files);
+    files.value='';
+    if(chosen.length+urls.length>8||chosen.some(f=>f.size>20*1024*1024)) return notify('До 8 файлов, каждый до 20 МБ.',true);
+    save.disabled=files.disabled=true;
+    try{
+      for(const file of chosen){
+        status.textContent='Загружается '+file.name;
+        const body=new FormData();body.append('file',file);
+        urls.push((await request('banner-upload',{method:'POST',body})).url);
+      }
+    }catch(e){notify(e.message,true);}
+    finally{draw();save.disabled=files.disabled=false;}
+  };
+  return n('section',{class:'entry',style:'display:grid;gap:12px;margin-bottom:24px'},
+    n('h3',{},'Баннер на главной'),n('p',{},'До 8 горизонтальных фотографий или видео MP4 по 20 МБ. Чтобы вернуть исходные фото, уберите все кадры и опубликуйте баннер.'),
+    files,list,status,save);
+}
 function renderPhotos() {
   if (!app.photos) return;
+  if(!$('banner-editor')){
+    const editor=bannerEditor();
+    editor.id='banner-editor';
+    $('view').before(editor);
+  }
   const query=app.query.toLowerCase();
   const records=app.photos.filter(item=>{
     const location=item.places.filter(p=>p.key);
@@ -579,6 +624,7 @@ function toolbar() {
 }
 
 function render() {
+  if(app.tab!=='photos') $('banner-editor')?.remove();
   const info=SECTIONS[app.tab];
   $('heading').textContent=info.title;
   $('subtitle').textContent=info.note;
