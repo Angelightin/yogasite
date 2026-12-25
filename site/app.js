@@ -105,6 +105,12 @@ if (requestForm) {
 
 const schedulePanel = document.querySelector('[data-schedule]');
 if (schedulePanel) {
+  const homeWeek=schedulePanel.closest('#agenda');
+  if(homeWeek){
+    schedulePanel.querySelector('.days')?.insertAdjacentHTML('beforebegin','<div class="schedule-filters studio-filters"><label>Направление<select data-schedule-filter="format"><option value="">Все занятия</option><option>Йога</option><option>Пилатес</option><option>Телесная терапия</option><option>Растяжка</option><option>Другие занятия</option></select></label><label>Время<select data-schedule-filter="period"><option value="">Весь день</option><option>Утро</option><option>День</option><option>Вечер</option></select></label><button class="outline-button" type="button" data-reset-filters>Сбросить</button></div>');
+    const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Yekaterinburg'}));
+    dayButtons[(today.getDay()+6)%7]?.click();
+  }
   const filters = Array.from(schedulePanel.querySelectorAll('[data-schedule-filter]'));
   function updateSchedule() {
     schedulePanel.querySelectorAll('.week-panels > div, .studio-date').forEach(day => {
@@ -115,7 +121,10 @@ if (schedulePanel) {
         const hours = slot.querySelector('time')?.textContent.match(/\d{1,2}:\d{2}/g);
         const toMin = time => time.split(':').reduce((hour,part)=>hour*60+Number(part),0);
         const duration = hours?.length===2 ? String(toMin(hours[1])-toMin(hours[0])) : slot.dataset.duration;
-        const values = {class:lesson,teacher,duration};
+        const title=slot.querySelector('.slot-class,strong')?.textContent||'';
+        const format=/пилатес/i.test(title)?'Пилатес':/телесн/i.test(title)?'Телесная терапия':/растяж/i.test(title)?'Растяжка':/yoga|йог|ознакомит|основной|начальный|здоровая спина/i.test(title+' '+lesson)?'Йога':'Другие занятия';
+        const hour=Number(hours?.[0].split(':')[0]);
+        const values = {class:lesson,teacher,duration,format,period:hour<12?'Утро':hour<17?'День':'Вечер'};
         slot.hidden = filters.some(filter => filter.value && values[filter.dataset.scheduleFilter] !== filter.value);
       }
       const empty = day.querySelector('[data-schedule-empty]');
@@ -123,7 +132,13 @@ if (schedulePanel) {
       if (empty) empty.hidden = visible;
       if (day.classList.contains('studio-date')) day.hidden = !visible;
     });
+    if(homeWeek){
+      const available=Array.from(dayButtons).filter(b=>document.getElementById(b.dataset.day)?.querySelector('.schedule-slot:not([hidden])'));
+      if(available.length&&!available.some(b=>b.getAttribute('aria-pressed')==='true'))available[0].click();
+      for(const b of dayButtons)b.classList.toggle('no-match',!available.includes(b));
+    }
   }
+  if(homeWeek)updateSchedule();
   filters.forEach(filter => filter.addEventListener('change', updateSchedule));
   schedulePanel.querySelector('[data-reset-filters]')?.addEventListener('click', () => {
     filters.forEach(filter => { filter.value = ''; });
@@ -138,7 +153,9 @@ if (studioLocation && !studioLocation.querySelector('.studio-name')) {
   const name = document.createElement('span');
   name.className = 'studio-name';
   name.textContent = 'Студия йоги Натальи Лопарёвой';
-  studioLocation.prepend(name);
+  name.textContent='Студия йоги Айенгара Натальи Лопарёвой';
+  studioLocation.replaceChildren(name);
+  studioLocation.insertAdjacentHTML('beforeend','<strong>Йога рядом с домом</strong><span>Эльмаш · Ристлянда, 15, офис 82</span><a class="call-studio" href="tel:+79826922388">+7 (982) 692-23-88</a>');
 }
 
 const sentenceSplitter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ru', {granularity:'sentence'}) : null;
@@ -163,6 +180,136 @@ document.querySelectorAll('.source-content p, .readable p, .studio p').forEach(p
   paragraph.textContent = groups.shift().textContent;
   paragraph.after(...groups);
 });
+
+
+// Keep CMS links, portraits, pricing and schedule rows as the source of truth.
+function studioRail(track,label,cover=false){
+  if(!track || !track.children.length) return;
+  track.classList.add('studio-rail');
+  track.setAttribute('role','group');
+  track.setAttribute('aria-label',label);
+  track.tabIndex=0;
+  const items=Array.from(track.children);
+  if(items.length===1)return;
+  const nav=document.createElement('div');
+  nav.className='rail-nav';
+  nav.innerHTML='<button type="button">‹</button><span aria-live="polite"></span><button type="button">›</button>';
+  track.after(nav);
+  const [prev,next]=nav.querySelectorAll('button');
+  prev.setAttribute('aria-label',label+' — назад');
+  next.setAttribute('aria-label',label+' — дальше');
+  const step=()=>items[1].offsetLeft-items[0].offsetLeft;
+  const current=()=>Math.round(track.scrollLeft/step())||0;
+  function refresh(){
+    nav.hidden=track.scrollWidth<=track.clientWidth+1;
+    const i=current();
+    const shown=Math.max(1,Math.round(track.clientWidth/step()));
+    nav.querySelector('span').textContent=(i+1)+(shown>1?'–'+Math.min(i+shown,items.length):'')+' / '+items.length;
+    if(cover) items.forEach((v,j)=>{if(j!==i && v.tagName==='VIDEO')v.pause();});
+  }
+  function move(delta){
+    const max=Math.round((track.scrollWidth-track.clientWidth)/step());
+    const i=(current()+delta+max+1)%(max+1);
+    track.scrollTo({left:i*step(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  prev.onclick=()=>move(-1);next.onclick=()=>move(1);
+  track.addEventListener('keydown',e=>{
+    if(e.target.tagName==='VIDEO'||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();move(e.key==='ArrowRight'?1:-1);
+  });
+  track.addEventListener('scroll',refresh,{passive:true});
+  new ResizeObserver(refresh).observe(track);
+  refresh();
+}
+function studioHome(){
+  const q=s=>document.querySelector(s);
+  const main=q('main'),hero=q('.hero'),classes=q('#classes'),agenda=q('#agenda');
+  if(!hero||!classes||!agenda||!q('.herotext'))return;
+  main.classList.add('studio-home');
+  const photo=q('#heroimg');
+  let cover=q('.studio-cover');
+  if(!cover){
+    cover=document.createElement('div');cover.className='studio-cover';
+    [q('#studio img')||q('[data-gallery-slide] img'),photo,q('[data-gallery-slide]:last-child img')].filter(Boolean).forEach((img,i)=>{
+      const copy=img.cloneNode();copy.removeAttribute('id');copy.loading=i?'lazy':'eager';
+      if(!i)copy.fetchPriority='high';
+      cover.append(copy);
+    });
+  }
+  const gallery=document.createElement('section');
+  gallery.className='cover-frame';gallery.append(cover);hero.before(gallery);
+  hero.replaceChildren(q('.herotext'));
+  studioRail(cover,'Фото и видео студии',true);
+  q('.herotext .eyebrow').innerHTML='<b></b>Студия йоги Натальи Лопарёвой';
+  q('.herotext .intro').textContent='В Екатеринбурге, на Эльмаше, мы практикуем йогу Айенгара в небольших группах. На первом занятии преподаватель подберёт опоры и поможет освоиться в позах.';
+  q('.herotext .booking-pair small').textContent='Пробное занятие · 350 ₽';
+  q('.herotext .schedule').href='#agenda';
+  const cards=q('#classes .cards');
+  const card=(url,image,title,body)=>{
+    const a=document.createElement('a');a.className='card';a.href=url;
+    a.innerHTML='<img loading="lazy" alt=""><div><h3></h3><p></p><span class="textlink">Подробнее</span></div>';
+    a.querySelector('img').src=image;a.querySelector('h3').textContent=title;
+    a.querySelector('p').textContent=body;return a;
+  };
+  if(cards){
+    const old=[...cards.children];
+    const program=(slug,img,title,body)=>card('/pages/programms/'+slug+'.html',img,title,body);
+    cards.replaceChildren(
+      program('yoga-ayengara-oznokomitel-nyy-klass',old[0]?.querySelector('img')?.src||'/assets/practice-group.webp','Йога Айенгара','Для первого знакомства с йогой. Учимся выстраивать позы с помощью ремней, блоков и одеял.'),
+      program('pilates','/assets/studio-props.webp','Пилатес','Если хочется укрепить мышцы корпуса. Сочетаем плавные движения с дыханием и учимся держать равновесие.'),
+      program('gruppovaya-telesnaya-terapiya','/assets/studio-source/studio-396713411d088e.webp','Телесная терапия','Для тех, кто хочет лучше замечать напряжение и свои реакции. Наблюдаем за ощущениями в небольшой группе.'),
+      card('/pages/zapis?program=Растяжка','/assets/practice-class.webp','Растяжка','Для тех, кому хочется больше свободы в движении. Работаем в комфортной амплитуде. Уточните время у студии.'),
+      program('yoga-ayengara-zdorovaya-spina','/assets/practice-ropes.webp','Здоровая спина','Если много сидите, познакомьтесь с практикой для спины и плечевого пояса.'),
+      ...old.slice(1));
+    q('#classes .other')?.remove();
+    studioRail(cards,'Занятия');
+    q('#regular-classes')?.remove();q('#iyengar')?.remove();
+    if(['#regular-classes','#iyengar'].includes(location.hash)) classes.scrollIntoView();
+  }
+  const team=q('#instructors'),studio=q('#studio'),prices=q('#prices'),events=q('#announcements');
+  let anchor=classes;
+  for(const section of [agenda,events,team,studio,prices,q('#first-visit')]){
+    if(section){anchor.after(section);anchor=section;}
+  }
+  studioRail(team?.querySelector('.home-team'),'Преподаватели');
+  if(studio){
+    const hallImages=[...document.querySelectorAll('#hall img')];
+    studio.className='homeband warm';
+    studio.innerHTML='<div class="wrap"><h2>О <em>студии</em></h2><div class="space-list"></div></div>';
+    const list=studio.querySelector('.space-list');
+    list.append(card('/pages/o-studii.html','/assets/practice-hero.webp','Как мы занимаемся','Преподаватель сначала показывает позу, а затем помогает каждому найти подходящий вариант.'),
+      card('/pages/zal.html',hallImages[0]?.src||'/assets/studio-hall.webp','Светлый зал на Эльмаше','Вход с улицы, переулок Ристлянда, 15, офис 82. Здесь есть место для групповых и индивидуальных занятий.'),
+      card('/pages/zal.html','/assets/studio-props.webp','Всё для практики','Коврики, ремни, опорные блоки и болстеры уже есть в зале. Возьмите только удобную одежду.'),
+      card('/pages/istoriya-studii.html',hallImages[1]?.src||'/assets/studio-hall.webp','История студии','Как появилась студия Натальи Лопарёвой и с чего начинались занятия на Эльмаше.'));
+    q('#hall')?.remove();studioRail(list,'О студии');
+  }
+  prices?.querySelector('h2')?.insertAdjacentHTML('afterend','<p class="trial">Пробное занятие <strong>350 ₽</strong></p>');
+  prices?.insertAdjacentHTML('afterend','<section class="homeband feedback"><div class="wrap"><div class="sectionbar"><h2>Отзывы <em>учеников</em></h2><a class="textlink" href="/pages/review.html">Все отзывы</a></div><div class="quotes"><a href="/pages/review/586.html">«После йоги хочется жить. Ощущаешь себя молодой и сильной»<small>Людмила</small></a><a href="/pages/review/otzyv-ot-ekateriny-evstigneevoy.html">«Очень нравится ходить на йогу к Наталье, занимаюсь здесь уже год, моя поясница и спина благодарят каждое занятие»<small>Екатерина Евстигнеева</small></a></div></div></section>');
+  q('#first-visit details:last-of-type')?.insertAdjacentHTML('afterend','<details><summary>Чем пилатес отличается от йоги Айенгара?</summary><p>В пилатесе больше плавных повторений и внимания к мышцам корпуса. В йоге Айенгара мы дольше остаёмся в позах и используем опоры.</p></details><details><summary>Как подготовиться к телесной группе?</summary><p>Уточните у ведущего формат встречи и условия участия. Выберите одежду, в которой удобно двигаться, и заранее обсудите свои вопросы.</p></details>');
+  const contact=q('main > section:last-child .wrap');
+  if(contact?.querySelector('a[href^="tel:"]')){
+    contact.insertAdjacentHTML('beforeend','<p>Екатеринбург, пер. Ристлянда, 15, офис 82 · Вход с улицы</p><a class="btn" href="/pages/zapis">Записаться на занятие</a><iframe class="studio-map" loading="lazy" title="Студия на карте Екатеринбурга" src="https://yandex.ru/map-widget/v1/?um=constructor%3A2d10cc85283b381c1589fbc1589d6552698b5fd3d7778283b60707d8f1bb2326&amp;source=constructor"></iframe>');
+  }
+  const news=q('#announcements .directory-grid');
+  if(news){
+    for(const a of news.querySelectorAll('a'))if(/^(Расписание на ноябрь|День открытых дверей 22 августа)$/i.test(a.querySelector('h3')?.textContent.trim()))a.remove();
+    if(Date.now()<Date.parse('2026-12-27T16:00:00+05:00')){
+      const event=card('/pages/zapis?program=Новогодний+вечер&time=27+декабря+16:00','/assets/studio-hall.webp','27 декабря в 16:00 · Вечер специй и тёплого света','Приглашаем на новогоднюю встречу в студии. Будем практиковать, общаться и создавать праздничное настроение вместе.');
+      event.className='directory-card';event.querySelector('.textlink').textContent='Записаться';news.prepend(event);
+      const expire=()=>{
+        if(Date.now()>=Date.parse('2026-12-27T16:00:00+05:00')){
+          event.remove();
+          if(!news.children.length)events.remove();
+          else location.reload();
+        }
+      };
+      setTimeout(expire,Math.max(0,Date.parse('2026-12-27T16:00:00+05:00')-Date.now()));
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&event.isConnected)expire();});
+    }
+    if(!news.children.length)events.remove();
+  }
+}
+studioHome();
 
 const newsTrack = document.querySelector('#announcements .directory-grid');
 const newsCards = newsTrack ? Array.from(newsTrack.querySelectorAll(':scope > a.directory-card')) : [];
