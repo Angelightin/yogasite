@@ -452,6 +452,17 @@ async function contentPage(env, key, draftKey = '', studioPreview = null) {
     page,header:take('@header'),footer:take('@footer'),theme:take('@theme')
   },Boolean(draftKey),special);
   if (studio) output=applyStudioImages(output,studio.images.items);
+  if (key==='/' && env.MEDIA) {
+    try {
+      const urls=await env.MEDIA.get('home-banner','json');
+      if (urls?.length) {
+        const media=urls.map((url,i)=>url.endsWith('.mp4')
+          ? '<video playsinline controls preload="metadata" aria-label="Видео студии" src="'+escapeHtml(url)+'"></video>'
+          : '<img alt="Студия йоги, фото '+(i+1)+'" src="'+escapeHtml(url)+'">').join('');
+        output=output.replace('<main id="main">',()=>'<main id="main"><div class="studio-cover">'+media+'</div>');
+      }
+    } catch (error) { console.error('Banner unavailable',error.message); }
+  }
   if (key === '/pages/stranicy' && env.DB) {
     try {
       const {results} = await db(env).prepare('SELECT key,label,live,deleted_at FROM cms_pages WHERE (live IS NOT NULL OR deleted_at IS NOT NULL) AND kind=? ORDER BY label').bind('page').all();
@@ -498,18 +509,22 @@ function detectFile(bytes) {
 
 async function readMedia(env) {
   const {keys}=await env.MEDIA.list({limit:100});
-  return keys.map(({name,metadata})=>({url:'/media/'+name,...metadata}))
+  return keys.filter(k=>k.name!=="home-banner" && k.metadata?.updatedAt).map(({name,metadata})=>({url:'/media/'+name,...metadata}))
     .sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
 }
 
-async function uploadMedia(request,env) {
-  if (Number(request.headers.get('content-length')) > MAX_UPLOAD + 30000) throw new HttpError(413,'Максимальный размер файла — 5 МБ.');
+async function uploadMedia(request,env,banner=false) {
+  const limit=banner ? 20*1024*1024 : MAX_UPLOAD;
+  if (Number(request.headers.get('content-length')) > limit + 30000) throw new HttpError(413,'Максимальный размер файла — '+(limit/1048576)+' МБ.');
   const file = (await request.formData()).get('file');
-  if (!(file instanceof File) || !file.size || file.size > MAX_UPLOAD) {
-    throw new HttpError(400,'Выберите файл размером до 5 МБ.');
+  if (!(file instanceof File) || !file.size || file.size > limit) {
+    throw new HttpError(400,'Выберите файл размером до '+(limit/1048576)+' МБ.');
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const detected = detectFile(bytes);
+  const mp4=banner && file.type==='video/mp4' && bytes.length>24 &&
+    /^ftyp(?:isom|iso[2-9]|mp4[12]|avc1|M4V |MSNV)/.test(String.fromCharCode(...bytes.slice(4,12)));
+  const detected=mp4 ? ['mp4','video/mp4'] : detectFile(bytes);
+  if(banner && (!detected || detected[0]==='pdf')) throw new HttpError(415,'Выберите JPEG, PNG, GIF, WebP или видео MP4.');
   if (!detected) throw new HttpError(415,'Поддерживаются JPEG, PNG, WebP, GIF и PDF.');
   const [extension,type] = detected;
   const key = crypto.randomUUID()+'.'+extension;
@@ -518,13 +533,28 @@ async function uploadMedia(request,env) {
   return {url:'/media/'+key,name,type,size:file.size};
 }
 
-async function publicMedia(path,env) {
+async function publicMedia(path,env,request) {
   const key = path.slice('/media/'.length);
-  if (!/^[a-f0-9-]{36}\.(?:png|jpg|webp|gif|pdf)$/.test(key)) throw notFound();
+  if (!/^[a-f0-9-]{36}\.(?:png|jpg|webp|gif|pdf|mp4)$/.test(key)) throw notFound();
   const {value,metadata} = await env.MEDIA.getWithMetadata(key,'stream');
   if (!value) throw notFound();
   const type = metadata?.type || 'application/octet-stream';
   const properties = headers(type,'public, max-age=86400');
+  if(type==='video/mp4'){
+    const size=metadata.size;
+    properties['accept-ranges']='bytes';
+    properties['content-length']=String(size);
+    const range=/^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range')||'');
+    if(range && (range[1]||range[2])){
+      const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]));
+      const end=range[1]&&range[2]?Math.min(size-1,Number(range[2])):size-1;
+      if(start>end) return new Response(null,{status:416,headers:{'content-range':'bytes */'+size}});
+      properties['content-range']='bytes '+start+'-'+end+'/'+size;
+      properties['content-length']=String(end-start+1);
+      const data=await new Response(value).arrayBuffer();
+      return new Response(data.slice(start,end+1),{status:206,headers:properties});
+    }
+  }
   if (type === 'application/pdf') properties['content-disposition']='attachment';
   return new Response(value,{headers:properties});
 }
@@ -536,6 +566,17 @@ async function cmsApi(request, url, env) {
   const read = request.method === 'GET';
   if (!read) assertSameOrigin(request,url);
   await initializeDatabase(db(env));
+  if(route==='/api/cms/banner-upload' && request.method==='POST') return json(await uploadMedia(request,env,true),201);
+  if(route==='/api/cms/banner'){
+    if(read) return json({urls:await env.MEDIA.get('home-banner','json')||[]});
+    if(request.method==='POST'){
+      const {urls}=await readJson(request);
+      if(!Array.isArray(urls)||urls.length>8||urls.some(u=>typeof u!=='string'||!/^\/media\/[a-f0-9-]{36}\.(?:png|jpg|webp|gif|mp4)$/.test(u)))
+        throw new HttpError(400,'Выберите до восьми файлов для баннера.');
+      await env.MEDIA.put('home-banner',JSON.stringify(urls));
+      return json({urls});
+    }
+  }
   if (route.startsWith('/api/cms/studio/')) return studioApi(request,url,env);
   if (read && route === '/api/cms/list') return json(await listDocs(env));
   if (read && route === '/api/cms/doc') return json(await details(env,key));
@@ -576,7 +617,7 @@ async function routeRequest(request, env) {
     await requireOwner(request,env);
     return getAsset(path) || htmlResponse('Файл не найден.',404);
   }
-  if (path.startsWith('/media/')) return publicMedia(path,env);
+  if (path.startsWith('/media/')) return publicMedia(path,env,request);
   if (path === '/style.css' || path === '/app.js' || path.startsWith('/assets/')) return env.ASSETS.fetch(request);
   await initializeDatabase(db(env));
   return htmlResponse(await contentPage(env,cleanRoute(path)));
