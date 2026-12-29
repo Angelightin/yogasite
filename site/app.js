@@ -183,7 +183,7 @@ document.querySelectorAll('.source-content p, .readable p, .studio p').forEach(p
 
 
 // Keep CMS links, portraits, pricing and schedule rows as the source of truth.
-function studioRail(track,label,cover=false){
+function studioRail(track,label,cover=false,onVisible){
   if(!track || !track.children.length) return;
   track.classList.add('studio-rail');
   track.setAttribute('role','group');
@@ -205,6 +205,7 @@ function studioRail(track,label,cover=false){
     const i=current();
     const shown=Math.max(1,Math.round(track.clientWidth/step()));
     nav.querySelector('span').textContent=(i+1)+(shown>1?'–'+Math.min(i+shown,items.length):'')+' / '+items.length;
+    onVisible?.(i,shown);
     if(cover) items.forEach((v,j)=>{if(j!==i && v.tagName==='VIDEO')v.pause();});
   }
   function move(delta){
@@ -242,8 +243,8 @@ function studioHome(){
   studioRail(cover,'Фото и видео студии',true);
   q('.herotext .eyebrow').innerHTML='<b></b>Студия йоги Натальи Лопарёвой';
   q('.herotext h1').textContent='Йога Айенгара';
-  q('.herotext .intro').innerHTML='В небольших группах на Эльмаше. В студии также проходят <a href="/pages/programms/pilates">пилатес</a>, <a href="/pages/programms/gruppovaya-telesnaya-terapiya">телесные практики</a>, <a href="#meditation">медитация</a> и <a href="#stretch">растяжка</a>.';
-  q('.herotext .schedule').innerHTML='Смотреть расписание';
+  q('.herotext .intro').textContent='Екатеринбург, Эльмаш · Малые группы';
+  q('.herotext .schedule').innerHTML='Расписание';
   q('.herotext .booking-pair small').textContent='Пробное занятие · 350 ₽';
   q('.herotext .schedule').href='#agenda';
   const cards=q('#classes .cards');
@@ -262,33 +263,80 @@ function studioHome(){
       program('gruppovaya-telesnaya-terapiya','/assets/studio-source/studio-396713411d088e.webp','Телесная терапия','Для тех, кто хочет лучше замечать напряжение и свои реакции. Наблюдаем за ощущениями в небольшой группе.'),
       card('/pages/zapis?program=Медитация','/assets/studio-hall.webp','Медитация','Спокойная практика внимания к дыханию и ощущениям в теле. Оставьте заявку, чтобы узнать время ближайшей встречи.'),
       card('/pages/zapis?program=Растяжка','/assets/practice-class.webp','Растяжка','Для тех, кому хочется больше свободы в движении. Работаем в комфортной амплитуде. Уточните время у студии.'),
+      card('/pages/zapis?program=Массаж','/assets/practice-individual.webp','Массаж','Индивидуальная встреча. Напишите нам, чтобы обсудить формат массажа, стоимость и удобное время.'),
       program('yoga-ayengara-zdorovaya-spina','/assets/practice-ropes.webp','Здоровая спина','Если много сидите, познакомьтесь с практикой для спины и плечевого пояса.'),
       ...old.slice(1));
     q('#classes .other')?.remove();
     const extra=q('[data-collection="courses"]');
     extra?.querySelectorAll('article>a').forEach(link=>{link.className='card';cards.append(link);});
     extra?.remove();
-    const meditation=cards.children[3],stretch=cards.children[4];
-    meditation.id='meditation';stretch.id='stretch';
-    for(const entry of [meditation,stretch])entry.querySelector('.textlink').textContent='Уточнить время';
-    const focusCard=target=>{
-      cards.scrollTo({left:target.offsetLeft-cards.firstElementChild.offsetLeft,behavior:'instant'});
-      target.focus({preventScroll:true});classes.scrollIntoView();
-    };
-    q('.herotext .intro').addEventListener('click',event=>{
-      const target=event.target.closest('a[href^="#"]');
-      if(!target)return;
-      event.preventDefault();focusCard(q(target.hash));
+    q('#iyengar')?.remove();
+    // Each shortcut leads to a real slide. Keep older deep links usable.
+    const options=[
+      ['iyengar','Йога Айенгара','M2 10q5 0 10 5 5-5 10-5-1 10-10 10T2 10ZM8 11q0-3 4-8 4 5 4 8M12 15v5'],
+      ['pilates','Пилатес','M4 13a8 8 0 1 1 16 0 8 8 0 1 1-16 0M3 21h18M5 10q4 5 14 0M5 15q5 5 14 0'],
+      ['body-practice','Телесные практики','M12 21S2 15 2 9a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-10 12-10 12ZM2 12h6l2-3 3 6 2-3h7'],
+      ['meditation','Медитация','M2 17h20M6 14a6 6 0 0 1 12 0M12 2v3M3 6l2 2M21 6l-2 2M6 21h12'],
+      ['stretch','Растяжка','M3 21q4-9 12-12M6 7q8 6 15-3M11 12l5 8h5M12 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
+      ['massage','Массаж','M4 21q3-8 11-13M7 16Q2 5 20 3q1 18-13 13ZM9 13l6 1']
+    ];
+    const guide=document.createElement('nav');
+    guide.className='practice-guide';
+    guide.setAttribute('aria-label','Направления студии');
+    q('.herotext .intro').after(guide);
+    const picker=document.createElement('div');
+    picker.className='class-picker';
+    picker.setAttribute('role','group');
+    picker.setAttribute('aria-label','Выберите направление');
+    cards.before(picker);
+    options.forEach(([id,title,path],i)=>{
+      const slide=cards.children[i];
+      slide.id=id;
+      if(i>=3)slide.querySelector('.textlink').textContent='Уточнить время';
+      const link=document.createElement('a');
+      link.href='#'+id;
+      link.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+      link.append(title);
+      guide.append(link);
     });
-    studioRail(cards,'Занятия');
-    q('#regular-classes')?.remove();q('#iyengar')?.remove();
-    if(['#regular-classes','#iyengar'].includes(location.hash)) classes.scrollIntoView();
+    function choose(slide,fromHero=false){
+      cards.scrollTo({left:slide.offsetLeft-cards.firstElementChild.offsetLeft,behavior:'instant'});
+      if(fromHero){
+        slide.focus({preventScroll:true});
+        const start=innerHeight<720 ? picker : classes;
+        start.scrollIntoView({block:'start'});
+      }
+    }
+    [...cards.children].forEach((slide,i)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=options[i]?.[1]||slide.querySelector('h3')?.textContent||slide.innerText.split('\n')[0];
+      button.onclick=()=>choose(slide);
+      picker.append(button);
+    });
+    guide.addEventListener('click',event=>{
+      const link=event.target.closest('a');
+      if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      choose(q(link.hash),true);
+    });
+    studioRail(cards,'Занятия',false,(first,count)=>{
+      [...picker.children].forEach((btn,i)=>{
+        const state=String(i>=first&&i<first+count);
+        if(btn.getAttribute('aria-pressed')!==state)btn.setAttribute('aria-pressed',state);
+      });
+    });
+    q('#regular-classes')?.remove();
+    if(location.hash==='#regular-classes')classes.scrollIntoView();
+    const initial=options.find(([id])=>location.hash==='#'+id);
+    if(initial)requestAnimationFrame(()=>choose(q('#'+initial[0]),true));
   }
   const team=q('#instructors'),studio=q('#studio'),prices=q('#prices'),events=q('#announcements');
   let anchor=classes;
   for(const section of [events,agenda,team,studio,prices,q('#first-visit')]){
     if(section){anchor.after(section);anchor=section;}
   }
+  team?.querySelectorAll('.mini-profile:nth-child(-n+2) img').forEach(img=>img.loading='eager');
   studioRail(team?.querySelector('.home-team'),'Преподаватели');
   if(studio){
     const hallImages=[...document.querySelectorAll('#hall img')];
@@ -327,8 +375,19 @@ function studioNavigation(){
     newsLinks[0].textContent='Анонсы студии';newsLinks[0].href=target;
   }else sheet?.insertAdjacentHTML('afterbegin','<a class="wrap to-news" href="'+target+'">Анонсы студии</a>');
   nav.closest('header').insertAdjacentHTML('beforeend','<nav class="phone-shortcuts" aria-label="Быстрые ссылки"><a href="'+target+'">Анонсы</a><a href="'+(homepage?'#agenda':'/pages/raspisanie')+'">Расписание</a><a href="/pages/zapis">Записаться</a></nav>');
+  if(sheet)sheet.before(nav.closest('header').querySelector('.phone-shortcuts'));
   const gallery=document.querySelector('.portrait-list');
-  if(gallery)studioRail(gallery,'Фотографии преподавателя');
+  if(gallery){
+    // Use equal slide widths for portraits of different proportions.
+    for(const photo of [...gallery.children]){
+      if(!gallery.querySelector('.portrait-frame'))photo.loading='eager';
+      const frame=document.createElement('div');
+      frame.className='portrait-frame';
+      photo.replaceWith(frame);
+      frame.append(photo);
+    }
+    studioRail(gallery,'Фотографии преподавателя');
+  }
   if(!homepage){
     const records=document.querySelector('[data-collection]');
     const heading=document.querySelector('main .interior-hero');
