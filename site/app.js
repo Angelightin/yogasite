@@ -107,7 +107,7 @@ const schedulePanel = document.querySelector('[data-schedule]');
 if (schedulePanel) {
   const homeWeek=schedulePanel.closest('#agenda');
   if(homeWeek){
-    schedulePanel.querySelector('.days')?.insertAdjacentHTML('beforebegin','<div class="schedule-filters studio-filters"><label>Направление<select data-schedule-filter="format"><option value="">Все занятия</option><option>Йога</option><option>Пилатес</option><option>Телесная терапия</option><option>Растяжка</option><option>Другие занятия</option></select></label><label>Время<select data-schedule-filter="period"><option value="">Весь день</option><option>Утро</option><option>День</option><option>Вечер</option></select></label><button class="outline-button" type="button" data-reset-filters>Сбросить</button></div>');
+    schedulePanel.querySelector('.days')?.insertAdjacentHTML('beforebegin','<div class="schedule-filters studio-filters"><label>Направление<select data-schedule-filter="format"><option value="">Все занятия</option><option>Йога</option><option>Пилатес</option><option>Телесная терапия</option><option>Медитация</option><option>Растяжка</option><option>Другие занятия</option></select></label><label>Время<select data-schedule-filter="period"><option value="">Весь день</option><option>Утро</option><option>День</option><option>Вечер</option></select></label><button class="outline-button" type="button" data-reset-filters>Сбросить</button></div>');
     const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Yekaterinburg'}));
     dayButtons[(today.getDay()+6)%7]?.click();
   }
@@ -122,7 +122,7 @@ if (schedulePanel) {
         const toMin = time => time.split(':').reduce((hour,part)=>hour*60+Number(part),0);
         const duration = hours?.length===2 ? String(toMin(hours[1])-toMin(hours[0])) : slot.dataset.duration;
         const title=slot.querySelector('.slot-class,strong')?.textContent||'';
-        const format=/пилатес/i.test(title)?'Пилатес':/телесн/i.test(title)?'Телесная терапия':/растяж/i.test(title)?'Растяжка':/yoga|йог|ознакомит|основной|начальный|здоровая спина/i.test(title+' '+lesson)?'Йога':'Другие занятия';
+        const format=/пилатес/i.test(title)?'Пилатес':/телесн/i.test(title)?'Телесная терапия':/медит/i.test(title)?'Медитация':/растяж/i.test(title)?'Растяжка':/yoga|йог|ознакомит|основной|начальный|здоровая спина/i.test(title+' '+lesson)?'Йога':'Другие занятия';
         const hour=Number(hours?.[0].split(':')[0]);
         const values = {class:lesson,teacher,duration,format,period:hour<12?'Утро':hour<17?'День':'Вечер'};
         slot.hidden = filters.some(filter => filter.value && values[filter.dataset.scheduleFilter] !== filter.value);
@@ -241,7 +241,9 @@ function studioHome(){
   hero.replaceChildren(q('.herotext'));
   studioRail(cover,'Фото и видео студии',true);
   q('.herotext .eyebrow').innerHTML='<b></b>Студия йоги Натальи Лопарёвой';
-  q('.herotext .intro').textContent='В Екатеринбурге, на Эльмаше, мы практикуем йогу Айенгара в небольших группах. На первом занятии преподаватель подберёт опоры и поможет освоиться в позах.';
+  q('.herotext h1').textContent='Йога Айенгара';
+  q('.herotext .intro').innerHTML='В небольших группах на Эльмаше. В студии также проходят <a href="/pages/programms/pilates">пилатес</a>, <a href="/pages/programms/gruppovaya-telesnaya-terapiya">телесные практики</a>, <a href="#meditation">медитация</a> и <a href="#stretch">растяжка</a>.';
+  q('.herotext .schedule').innerHTML='Смотреть расписание';
   q('.herotext .booking-pair small').textContent='Пробное занятие · 350 ₽';
   q('.herotext .schedule').href='#agenda';
   const cards=q('#classes .cards');
@@ -258,17 +260,33 @@ function studioHome(){
       program('yoga-ayengara-oznokomitel-nyy-klass',old[0]?.querySelector('img')?.src||'/assets/practice-group.webp','Йога Айенгара','Для первого знакомства с йогой. Учимся выстраивать позы с помощью ремней, блоков и одеял.'),
       program('pilates','/assets/studio-props.webp','Пилатес','Если хочется укрепить мышцы корпуса. Сочетаем плавные движения с дыханием и учимся держать равновесие.'),
       program('gruppovaya-telesnaya-terapiya','/assets/studio-source/studio-396713411d088e.webp','Телесная терапия','Для тех, кто хочет лучше замечать напряжение и свои реакции. Наблюдаем за ощущениями в небольшой группе.'),
+      card('/pages/zapis?program=Медитация','/assets/studio-hall.webp','Медитация','Спокойная практика внимания к дыханию и ощущениям в теле. Оставьте заявку, чтобы узнать время ближайшей встречи.'),
       card('/pages/zapis?program=Растяжка','/assets/practice-class.webp','Растяжка','Для тех, кому хочется больше свободы в движении. Работаем в комфортной амплитуде. Уточните время у студии.'),
       program('yoga-ayengara-zdorovaya-spina','/assets/practice-ropes.webp','Здоровая спина','Если много сидите, познакомьтесь с практикой для спины и плечевого пояса.'),
       ...old.slice(1));
     q('#classes .other')?.remove();
+    const extra=q('[data-collection="courses"]');
+    extra?.querySelectorAll('article>a').forEach(link=>{link.className='card';cards.append(link);});
+    extra?.remove();
+    const meditation=cards.children[3],stretch=cards.children[4];
+    meditation.id='meditation';stretch.id='stretch';
+    for(const entry of [meditation,stretch])entry.querySelector('.textlink').textContent='Уточнить время';
+    const focusCard=target=>{
+      cards.scrollTo({left:target.offsetLeft-cards.firstElementChild.offsetLeft,behavior:'instant'});
+      target.focus({preventScroll:true});classes.scrollIntoView();
+    };
+    q('.herotext .intro').addEventListener('click',event=>{
+      const target=event.target.closest('a[href^="#"]');
+      if(!target)return;
+      event.preventDefault();focusCard(q(target.hash));
+    });
     studioRail(cards,'Занятия');
     q('#regular-classes')?.remove();q('#iyengar')?.remove();
     if(['#regular-classes','#iyengar'].includes(location.hash)) classes.scrollIntoView();
   }
   const team=q('#instructors'),studio=q('#studio'),prices=q('#prices'),events=q('#announcements');
   let anchor=classes;
-  for(const section of [agenda,events,team,studio,prices,q('#first-visit')]){
+  for(const section of [events,agenda,team,studio,prices,q('#first-visit')]){
     if(section){anchor.after(section);anchor=section;}
   }
   studioRail(team?.querySelector('.home-team'),'Преподаватели');
@@ -290,26 +308,42 @@ function studioHome(){
   if(contact?.querySelector('a[href^="tel:"]')){
     contact.insertAdjacentHTML('beforeend','<p>Екатеринбург, пер. Ристлянда, 15, офис 82 · Вход с улицы</p><a class="btn" href="/pages/zapis">Записаться на занятие</a><iframe class="studio-map" loading="lazy" title="Студия на карте Екатеринбурга" src="https://yandex.ru/map-widget/v1/?um=constructor%3A2d10cc85283b381c1589fbc1589d6552698b5fd3d7778283b60707d8f1bb2326&amp;source=constructor"></iframe>');
   }
-  const news=q('#announcements .directory-grid');
-  if(news){
-    for(const a of news.querySelectorAll('a'))if(/^(Расписание на ноябрь|День открытых дверей 22 августа)$/i.test(a.querySelector('h3')?.textContent.trim()))a.remove();
-    if(Date.now()<Date.parse('2026-12-27T16:00:00+05:00')){
-      const event=card('/pages/zapis?program=Новогодний+вечер&time=27+декабря+16:00','/assets/studio-hall.webp','27 декабря в 16:00 · Вечер специй и тёплого света','Приглашаем на новогоднюю встречу в студии. Будем практиковать, общаться и создавать праздничное настроение вместе.');
-      event.className='directory-card';event.querySelector('.textlink').textContent='Записаться';news.prepend(event);
-      const expire=()=>{
-        if(Date.now()>=Date.parse('2026-12-27T16:00:00+05:00')){
-          event.remove();
-          if(!news.children.length)events.remove();
-          else location.reload();
-        }
-      };
-      setTimeout(expire,Math.max(0,Date.parse('2026-12-27T16:00:00+05:00')-Date.now()));
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&event.isConnected)expire();});
-    }
-    if(!news.children.length)events.remove();
-  }
+  const reviews=q('[data-collection="reviews"]');
+  if(reviews&&q('.feedback .quotes'))q('.feedback .quotes').before(reviews);
+  if(location.hash==='#announcements')events?.scrollIntoView();
+
 }
 studioHome();
+
+function studioNavigation(){
+  const homepage=!!document.querySelector('.studio-home');
+  const nav=document.querySelector('.topline .wide');
+  if(!nav)return;
+  const target=homepage?'#announcements':'/#announcements';
+  nav.insertAdjacentHTML('afterbegin','<a class="to-news" href="'+target+'">Анонсы</a>');
+  const sheet=document.querySelector('#navsheet');
+  const newsLinks=sheet?.querySelectorAll('a[href*="/novosti"]');
+  if(newsLinks?.length){
+    newsLinks[0].textContent='Анонсы студии';newsLinks[0].href=target;
+  }else sheet?.insertAdjacentHTML('afterbegin','<a class="wrap to-news" href="'+target+'">Анонсы студии</a>');
+  nav.closest('header').insertAdjacentHTML('beforeend','<nav class="phone-shortcuts" aria-label="Быстрые ссылки"><a href="'+target+'">Анонсы</a><a href="'+(homepage?'#agenda':'/pages/raspisanie')+'">Расписание</a><a href="/pages/zapis">Записаться</a></nav>');
+  const gallery=document.querySelector('.portrait-list');
+  if(gallery)studioRail(gallery,'Фотографии преподавателя');
+  if(!homepage){
+    const records=document.querySelector('[data-collection]');
+    const heading=document.querySelector('main .interior-hero');
+    if(records&&heading)heading.after(records);
+    if(location.pathname.includes('/programms')&&document.querySelector('.directory-grid')&&!document.querySelector('.record-page')){
+      const list=document.querySelector('.directory-grid');
+      if(!list.querySelector('[href*="Медитация"]')&&/\/programms(?:\.html)?\/?$/.test(location.pathname))
+        list.insertAdjacentHTML('beforeend','<a class="directory-card" href="/pages/zapis?program=Медитация"><img src="/assets/studio-hall.webp" loading="lazy" alt=""><div><h3>Медитация</h3><p>Практика внимания к дыханию и ощущениям в теле. Уточнить время встречи.</p></div></a>');
+    }
+  }
+  for(const action of document.querySelectorAll('.btn')){
+    if(action.textContent.trim().startsWith('Записаться'))action.classList.add('signup');
+  }
+}
+studioNavigation();
 
 const newsTrack = document.querySelector('#announcements .directory-grid');
 const newsCards = newsTrack ? Array.from(newsTrack.querySelectorAll(':scope > a.directory-card')) : [];
