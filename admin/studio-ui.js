@@ -5,7 +5,10 @@ const app={tab:'events',data:null,photos:null,pages:null,photoPage:'',query:'',t
 const DAYS=['','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const calendar=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const SECTIONS={
-  events:{title:'Мероприятия',note:'Анонсы и события студии.',add:'Добавить мероприятие',edit:'Мероприятие'},
+  events:{title:'Анонсы студии',note:'Ближайшие встречи видны на главной. После даты мероприятия запись остаётся в архиве.',add:'Добавить анонс',edit:'Анонс'},
+  courses:{title:'Программы',note:'Новые программы появятся на главной и в каталоге. Исходные описания доступны в разделе «Страницы».',add:'Добавить программу',edit:'Программа'},
+  reviews:{title:'Отзывы',note:'Добавьте текст, видео или оба варианта. Публикуйте отзывы с согласия авторов. Старые отзывы доступны в разделе «Страницы».',add:'Добавить отзыв',edit:'Отзыв'},
+  banner:{title:'Баннер',note:'Первый кадр виден сразу под шапкой сайта.'},
   schedule:{title:'Расписание',note:'Регулярные занятия и занятия на конкретные даты.',add:'Добавить занятие',edit:'Занятие'},
   teachers:{title:'Преподаватели',note:'Карточки команды и их страницы на сайте.',add:'Добавить преподавателя',edit:'Преподаватель'},
   photos:{title:'Изображения',note:'Найдите фотографию по странице или названию и замените её на сайте.'},
@@ -206,7 +209,58 @@ function discardDraft(name,key,token) {
   }).catch(error=>notify(error.message,true));
 }
 
+function extraMedia(item,video) {
+  const sources=video?(item.video?[item.video]:[]):[...(item.gallery||[])];
+  const label=video?'Видеоотзыв MP4 до 20 МБ':'Дополнительные фотографии · до 20 файлов по 5 МБ';
+  const file=n('input',{type:'file',multiple:video?null:'',accept:video?'video/mp4':'image/png,image/jpeg,image/webp,image/gif','aria-label':label});
+  const list=n('div',{style:'display:flex;flex-wrap:wrap;gap:12px'});
+  const info=n('p',{'aria-live':'polite',class:'muted'});
+  const fieldset=n('fieldset',{class:'field',style:'min-width:0;border:0;padding:0'},n('legend',{class:'field-title'},label),file,info,list);
+  function paint(){
+    list.replaceChildren(...sources.map((src,i)=>n('div',{style:'max-width:100%'},
+      video?n('video',{src,controls:'',preload:'metadata',style:'width:300px;max-width:100%'}):
+       n('img',{src,alt:'Фото '+(i+1),style:'width:115px;height:145px;object-fit:contain'}),
+      n('div',{},i>0?btn('Влево',()=>{sources.splice(i-1,0,...sources.splice(i,1));paint();},'minor'):null,
+        btn('Убрать',()=>{sources.splice(i,1);paint();},'minor danger')))));
+  }
+  paint();
+  file.onchange=async()=>{
+    const chosen=Array.from(file.files);file.value='';
+    if(!video && chosen.length+sources.length>20){info.textContent='Выберите до 20 фото.';return;}
+    fieldset.disabled=true;
+    try{
+      for(const f of chosen){
+        info.textContent='Загружается '+f.name;
+        if(f.size>(video?20:5)*1048576)throw new Error('Файл слишком большой.');
+        const body=new FormData();body.append('file',f);
+        const result=await request(video?'review-upload':'media',{method:'POST',body});
+        if(video && result.type!=='video/mp4')throw new Error('Выберите MP4.');
+        if(!video && !result.type.startsWith('image/'))throw new Error('Выберите фотографию.');
+        if(video)sources.length=0;
+        sources.push(result.url);paint();
+      }
+      info.textContent='Загрузка завершена.';
+    }catch(error){info.textContent=error.message;}
+    finally{fieldset.disabled=false;}
+  };
+  fieldset.read=()=>{
+    if(fieldset.disabled)throw new Error('Дождитесь загрузки файлов.');
+    return video?{video:sources[0]||''}:{gallery:sources};
+  };
+  return fieldset;
+}
 function entityFields(name,item) {
+  if(name==='courses')return [
+    field('title','Название программы',item.title,{required:true,maxlength:150}),
+    field('summary','Описание на карточке',item.summary,{type:'textarea',maxlength:350}),
+    field('description','Полное описание',item.description,{type:'textarea',rows:7,required:true,maxlength:16000}),
+    field('alt','Подпись фотографии',item.alt,{maxlength:220}),
+    checkbox('hidden','Скрыть программу',item.hidden)];
+  if(name==='reviews')return [
+    field('title','Имя автора или заголовок',item.title,{required:true,maxlength:120}),
+    field('description','Текст отзыва',item.description,{type:'textarea',rows:5,maxlength:12000}),
+    checkbox('hidden','Скрыть отзыв',item.hidden)];
+
   if (name==='events') return [
     field('title','Название мероприятия',item.title,{required:true,maxlength:180}),
     field('description','Описание',item.description,{type:'textarea',required:true,rows:5,maxlength:16000}),
@@ -235,7 +289,7 @@ function entityFields(name,item) {
     n('div',{class:'form-grid'},repeat,weekday,date),
     n('div',{class:'form-grid'},field('start','Начало',item.start,{type:'time',required:true}),field('end','Окончание',item.end,{type:'time'})),
     field('teacher','Преподаватель',item.teacher,{choices:[['','Уточняется'],...getTeachers().map(t=>[t.id,t.name])]}),
-    field('program','Страница программы',item.program,{choices:[['','Без ссылки'],...app.data.programs.map(p=>[p.url,p.label])]}),
+    field('program','Страница программы',item.program,{choices:[['','Без ссылки'],...app.data.programs.map(p=>[p.url,p.label]),...app.data.courses.items.filter(c=>!c.hidden&&!c.deleted).map(c=>['/pages/programms/'+c.id,c.title])]}),
     optional('Описание и видимость',field('description','Примечание к занятию',item.description,{type:'textarea',maxlength:2400}),checkbox('hidden','Скрыть занятие на сайте',item.hidden))
   ];
 }
@@ -243,14 +297,16 @@ function entityFields(name,item) {
 function openEntity(name,item={}) {
   const active=getDraft(name,item.id);
   if (active) item=active.item;
-  const prefix={events:'event',teachers:'teacher',schedule:'lesson'}[name];
+  const prefix={courses:'course',reviews:'review',events:'event',teachers:'teacher',schedule:'lesson'}[name];
   const newKey=!item.id ? prefix+'-'+crypto.randomUUID().replace(/-/g,'').slice(0,14) : '';
   const form=n('form');
   if (active) form.append(n('p',{class:'muted'},'Черновик. Посетители увидят изменения после публикации.'));
   const records=entityFields(name,item);
   form.append(...records);
-  const photo=name==='schedule'?null:picture('image',item.image || '');
+  const photo=['schedule','reviews'].includes(name)?null:picture('image',item.image || '',name==='teachers'?'Главная фотография · портрет или в полный рост':'Фотография');
   if (photo) form.append(photo);
+  const media=['teachers','reviews'].includes(name)?extraMedia(item,name==='reviews'):null;
+  if(media)form.append(media);
   if (name==='events') form.append(optional('Видимость и подпись изображения',
     checkbox('archived','Показывать в архиве',item.archived),
     checkbox('hidden','Скрыть мероприятие на сайте',item.hidden),
@@ -274,7 +330,7 @@ function openEntity(name,item={}) {
     errors.textContent='';pending(true);
     try {
       if (photo && !(await photo.uploadComplete())) throw new Error('Изображение не загрузилось. Выберите его ещё раз.');
-      const input={id:item.id,newKey,draftToken:active?.token,item:readForm(form)};
+      const input={id:item.id,newKey,draftToken:active?.token,item:{...readForm(form),...media?.read()}};
       if (isDraft) await saveDraft(name,input);
       else await commit(name,input);
       closeDialog();render();notify(isDraft?'Черновик сохранён.':'Изменения опубликованы.');
@@ -308,6 +364,8 @@ function entry(name,item) {
   const photo=item.image ? n('img',{alt:'',src:currentImage(item.image),loading:'lazy'}) : null;
   let info;
   if (name==='events') info=[formatDate(item.date),duration(item),!item.date && item.publishedOn ? 'Публикация '+item.publishedOn : ''].filter(Boolean).join(' · ');
+  else if(name==='reviews')info=item.video?'Видеоотзыв':'Текстовый отзыв';
+  else if(name==='courses')info=item.summary;
   else if (name==='teachers') info=item.specialty;
   else {
     const teacher=getTeachers().find(t=>t.id===item.teacher);
@@ -328,6 +386,7 @@ function renderEntities() {
   let sorted;
   if (app.tab==='events') sorted=[...items].sort((a,b)=>Number(a.archived)-Number(b.archived) || (a.date || '9999').localeCompare(b.date || '9999'));
   else if (app.tab==='teachers') sorted=[...items].sort((a,b)=>a.order-b.order || a.name.localeCompare(b.name,'ru'));
+  else if (['courses','reviews'].includes(app.tab)) sorted=items.reverse();
   else sorted=[...items].sort((a,b)=>(a.date || String(a.day)+a.start).localeCompare(b.date || String(b.day)+b.start));
   const content=[];
   if (app.tab==='schedule' && !app.trash) {
@@ -409,7 +468,7 @@ function bannerEditor(){
   files.onchange=async()=>{
     const chosen=Array.from(files.files);
     files.value='';
-    if(chosen.length+urls.length>8||chosen.some(f=>f.size>20*1024*1024)) return notify('До 8 файлов, каждый до 20 МБ.',true);
+    if(chosen.length+urls.length>30||chosen.some(f=>f.size>20*1024*1024)) return notify('До 30 файлов, каждый до 20 МБ.',true);
     save.disabled=files.disabled=true;
     try{
       for(const file of chosen){
@@ -421,16 +480,11 @@ function bannerEditor(){
     finally{draw();save.disabled=files.disabled=false;}
   };
   return n('section',{class:'entry',style:'display:grid;gap:12px;margin-bottom:24px'},
-    n('h3',{},'Баннер на главной'),n('p',{},'До 8 горизонтальных фотографий или видео MP4 по 20 МБ. Чтобы вернуть исходные фото, уберите все кадры и опубликуйте баннер.'),
+    n('h3',{},'Баннер на главной'),n('p',{},'До 30 горизонтальных фотографий или видео MP4 по 20 МБ. Чтобы вернуть исходные фото, уберите все кадры и опубликуйте баннер.'),
     files,list,status,save);
 }
 function renderPhotos() {
   if (!app.photos) return;
-  if(!$('banner-editor')){
-    const editor=bannerEditor();
-    editor.id='banner-editor';
-    $('view').before(editor);
-  }
   const query=app.query.toLowerCase();
   const records=app.photos.filter(item=>{
     const location=item.places.filter(p=>p.key);
@@ -614,7 +668,7 @@ function toolbar() {
     picker.addEventListener('change',()=>{app.photoPage=picker.value;renderPhotos();});
     commands.push(picker);
   }
-  if (['events','teachers','schedule','pages'].includes(tab)) commands.push(btn(app.trash?'Вернуться к списку':tab==='pages'?'Корзина страниц':'Корзина',()=>{
+  if (['events','teachers','schedule','pages','courses','reviews'].includes(tab)) commands.push(btn(app.trash?'Вернуться к списку':tab==='pages'?'Корзина страниц':'Корзина',()=>{
     app.trash=!app.trash;
     if (tab==='pages') selectPage('');
     else render();
@@ -624,7 +678,7 @@ function toolbar() {
 }
 
 function render() {
-  if(app.tab!=='photos') $('banner-editor')?.remove();
+
   const info=SECTIONS[app.tab];
   $('heading').textContent=info.title;
   $('subtitle').textContent=info.note;
@@ -634,6 +688,11 @@ function render() {
   for (const button of document.querySelectorAll('[data-tab]')) {
     if (button.dataset.tab===app.tab) button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
+  }
+  if(app.tab==='banner'){
+    $('tools').hidden=true;
+    $('view').replaceChildren(bannerEditor());
+    return;
   }
   toolbar();
   if (app.tab==='photos') renderPhotos();
@@ -650,6 +709,9 @@ function navigate(tab, updateHash=true) {
     app.pages=list;if (app.tab==='pages') render();
   }).catch(error=>notify(error.message,true));
 }
+const eventTab=document.querySelector('[data-tab="events"]');
+eventTab.textContent='Анонсы студии';
+eventTab.after(...['banner','courses','reviews'].map(key=>n('button',{type:'button','data-tab':key},SECTIONS[key].title)));
 for (const tab of document.querySelectorAll('[data-tab]')) tab.addEventListener('click',()=>navigate(tab.dataset.tab));
 $('create').addEventListener('click',()=>openEntity(app.tab));
 $('dismiss').addEventListener('click',closeDialog);

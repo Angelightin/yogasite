@@ -309,3 +309,139 @@ h1,h2,h3{color:var(--ink)}
 #announcements .directory-grid:not(.news-track) .directory-card img{height:100%;object-fit:cover}
 #announcements .news-track .directory-card:has(.textlink) div:after{display:none}
 @media(max-width:680px){#announcements .directory-grid:not(.news-track) .directory-card{grid-template-columns:1fr;gap:0}}
+
+
+/* Botanical studio identity */
+body {
+  --studio-deep:#172e22;--ink:#221f19;--body:#383a31;--accent:#205334;--logo-color:#344b31;
+  --surface:#f7ede8;--paper:#fffaf6;--petal:#f5e9e5;--line:#d6cec2;--sky:#eeefdf;
+  --serif:"Times New Roman",Times,"Liberation Serif",serif;
+  --branch:url("/studio-leaves.svg");
+  background:var(--paper);color:var(--body);
+}
+body header{background:#fffbf6}
+body .topline .location .studio-name{font-family:var(--serif);font-weight:600;letter-spacing:0;font-size:clamp(1.38rem,2vw,1.9rem);line-height:1.04}
+body .topline .location strong,body .call-studio{color:#275738}
+body .topline .menu-btn{background:var(--accent);border-radius:11px;box-shadow:none}
+body .wide{gap:clamp(13px,1.5vw,25px)}
+body .wide a{white-space:nowrap}
+.to-news{color:var(--accent);font-weight:600}
+.phone-shortcuts{display:none}
+body :is(h1,h2,h3),body .studio-home .studio-rail .card h3,body .studio-home .mini-profile h3{
+  font-family:var(--serif);font-weight:600;line-height:1.09;color:var(--ink);letter-spacing:-.018em;text-wrap:balance;
+}
+body :is(h1,h2),body :is(h1,h2) em{text-transform:uppercase;font-style:normal;color:var(--ink);letter-spacing:-.022em}
+body h2{font-size:clamp(1.8rem,3.3vw,3.45rem)}
+body h1{font-size:clamp(2rem,4.6vw,4.6rem)}
+body .eyebrow,body .hero .herotext .eyebrow{font-family:var(--serif);font-weight:500;letter-spacing:.16em;color:#505638}
+body .hero .herotext .eyebrow{color:#285270}
+body .btn,body button.btn,body a.btn{border:1px solid #184b2b;border-radius:12px;background:#174b2b;color:#fffdf6;font-size:1rem;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;line-height:1.3;padding:12px 21px;box-shadow:none}
+body .btn:hover,body .btn:focus-visible{background:#0d371d;color:white}
+body .signup:before{content:'';flex:none;width:22px;height:22px;background:center/contain no-repeat url("/studio-calendar.svg")}
+body .signup:after{content:'↓';font:1.4rem/1 Arial}
+body .schedule-slot .btn{font-size:.92rem;padding:9px 16px;min-height:42px}
+body .schedule-slot .signup:before,body .schedule-slot .signup:after{display:none}
+body #main :is(img,video,.photo,.portrait,.directory-card,.mini-profile,.card,figure,.interior-hero__image,.extra-entry){border-radius:0!important}
+body #main :is(.portrait,.mini-profile,.teacher-list .directory-card,.portrait-list) img,body #main img[src*="/teacher/"]{object-fit:contain!important;object-position:center;background:transparent}
+body #main .portrait img{height:auto;max-height:420px;aspect-ratio:auto}
+body #main .mini-profile img,body #main .teacher-list img{aspect-ratio:3/4;width:100%;height:auto;max-height:430px}
+body #main .portrait-list{display:flex;position:relative;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;min-width:0;width:100%;gap:0;align-items:center}
+body #main .portrait-list img{width:100%;height:clamp(340px,45vw,620px);flex:0 0 100%;scroll-snap-align:start}
+.portrait-list+.rail-nav{grid-column:2}
+body .studio-home .hero{width:100%;max-width:none;padding:clamp(42px,4.5vw,74px) max(6vw,calc((100vw - 1300px)/2));background:linear-gradient(112deg,#f9eeec 2%,#fff5ee 55%,#f0e2d9 100%);overflow:hidden}
+body .studio-home .herotext{grid-template-columns:1fr .95fr;gap:14px 5%}
+body .studio-home .herotext h1{font-size:clamp(3.1rem,5.25vw,5.3rem);line-height:1;align-self:start}
+body #main .herotext .intro{font-size:clamp(1.08rem,1.48vw,1.32rem);line-height:1.58;max-width:39ch}
+.herotext .intro a{font-weight:600;color:#164e2d;text-decoration:underline;text-decoration-color:#8f9b74;text-underline-offset:.2em}
+body .studio-home .actions{gap:clamp(16px,2vw,32px);align-items:flex-start;flex-wrap:wrap}
+body .studio-home .actions .schedule{min-height:48px;display:inline-flex;align-items:center;color:#174b2b;text-decoration:underline;text-underline-offset:.25em}
+body .studio-home .actions small{color:#40432c;font-size:.88rem}
+body .studio-home .studio-cover>*{height:clamp(244px,27vw,435px)}
+body .studio-home :is(#studio,#prices,#first-visit,.classes-heading,#announcements),body .warm,body footer{
+  background:linear-gradient(106deg,#f9eeec 0%,#fcf3ed 52%,#f3e7df 100%)}
+body .studio-home .classes-heading{background:var(--paper);padding-bottom:0}
+body .studio-home :is(#agenda,#instructors,#prices){background:#fffaf6}
+body .hero::before,body .classes-heading .sectionbar::after,body #announcements>.wrap::after,body .interior-hero::after,body .closer::after,body .studio-home :is(#studio,#instructors,#agenda,#first-visit,.feedback,#prices):before{mask:none;background:none;display:none}
+body .studio-home :is(#studio,#instructors,#agenda,#first-visit,.feedback,#prices,#announcements,.classes-heading),body .interior-hero,body .closer{position:relative;isolation:isolate;overflow:clip}
+body .studio-home .hero::before,body .studio-home .hero::after,body .studio-home :is(#studio,#instructors,#agenda,#first-visit,.feedback,#prices,#announcements,.classes-heading)::after,body .interior-hero::before,body .closer::before{
+ content:'';position:absolute;display:block;width:clamp(105px,14vw,225px);height:auto;aspect-ratio:220/140;top:-3px;left:auto;right:-8px;pointer-events:none;z-index:-1;
+ background:var(--branch) no-repeat center/contain;transform:scaleX(-1);opacity:.46}
+body .studio-home .hero::before,body .studio-home :is(#studio,#instructors,.feedback,#announcements)::after{left:-6px;right:auto;transform:none;opacity:.72}
+body .studio-home .hero::after{top:auto;bottom:-6px;transform:rotate(180deg);opacity:.65}
+body .studio-home .hero::before,body .studio-home .hero::after{width:clamp(95px,10.2vw,176px)}
+body .studio-home :is(#studio,#instructors,.feedback,#announcements,.classes-heading,#agenda,#first-visit,#prices)::after{width:clamp(88px,9vw,162px)}
+body .next-events{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 4%;border:1px solid #c9c4ac;border-left:12px solid #d6d7b6;background:#fffcf582}
+.next-events h3{font-size:clamp(1.5rem,2vw,2rem)}
+.next-events p{max-width:62ch;margin:.5em 0 0}
+body .next-events .btn{flex:none}
+body .studio-home .rail-nav button,body .news-controls .news-step{color:var(--accent);border-color:#b9c3aa;background:#fffcf7}
+body .studio-home .home-team .mini-profile h3,body .studio-home .studio-rail .card h3,#classes .card:first-child h3{font-size:clamp(1.7rem,2.4vw,2.35rem)}
+body #main .extra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px;padding-block:28px}
+body #main .feedback .extra-grid{width:100%}
+.extra-entry{border-top:1px solid #c6c5a5;padding-top:20px;min-width:0;overflow-wrap:anywhere}
+.extra-entry a{display:block;color:inherit;text-decoration:none}
+.extra-entry img,.extra-entry video,.record-page video,.record-page img{display:block;width:100%;max-height:65vh;object-fit:contain;margin:0 auto 20px}
+.extra-entry video,.record-page video{background:#282a24}
+.extra-entry h3,.record-page h1{margin-block:18px}
+.record-page{overflow-wrap:anywhere}
+body #announcements .directory-card:not(:has(img)){display:block;padding:18px}
+@media(max-width:1210px){
+  body .topline .wide{display:none}
+  body .topline .menu-btn{margin-left:auto}
+  .phone-shortcuts{display:flex;align-items:center;justify-content:center;gap:7%;border-top:1px solid #dedacc;background:#f7ece7}
+  .phone-shortcuts a{display:flex;align-items:center;justify-content:center;min-height:42px;color:var(--accent);font-size:.94rem;font-weight:600}
+  body .studio-home .actions .schedule{font-size:.93rem}
+}
+@media(max-width:880px){
+ body .studio-home .herotext{display:flex;gap:15px}
+ body .studio-home .herotext h1{font-size:clamp(2.05rem,8vw,3.55rem)}
+ body .studio-home .hero{padding:42px 6% 40px}
+ body .studio-home .hero::after{width:76px}
+ body .studio-home .hero::before{width:86px}
+ body .studio-home .hero .eyebrow{margin-left:19px;font-size:.79rem;letter-spacing:.105em}
+ body .next-events{flex-direction:column;align-items:flex-start}
+ .portrait-list+.rail-nav{grid-column:1}
+}
+@media(max-width:680px){
+ body .topline .location .studio-name{font-size:clamp(1.04rem,4.75vw,1.46rem);line-height:1.07}
+ body .studio-home .studio-cover>*{height:clamp(170px,51vw,290px)}
+ body .studio-home .hero .eyebrow{font-size:.68rem;letter-spacing:.07em;margin-left:10px}
+ body #main .herotext .intro{font-size:1rem;line-height:1.64}
+ body .studio-home .actions{justify-content:flex-start;gap:10px 18px;align-items:flex-start}
+ body .studio-home .actions .schedule{font-size:.9rem}
+ body .studio-home .actions .btn{padding-inline:13px;gap:8px;font-size:.98rem}
+ body .studio-home .homeband{padding-block:52px 32px}
+ body .studio-home .classes-heading{padding-top:46px}
+ body .studio-home :is(#studio,#instructors,.feedback,#announcements,.classes-heading,#agenda,#first-visit,#prices)::after{width:85px}
+ body h2{font-size:clamp(1.54rem,6.6vw,2.25rem)}
+ body .studio-home .hero::after{width:60px}
+ .phone-shortcuts{gap:0;justify-content:space-evenly}
+ .phone-shortcuts a{font-size:clamp(.81rem,3.5vw,1rem)}
+}
+@media(max-width:399px){
+ body .studio-home .actions{width:100%;gap:5px 12px}
+ body .studio-home .actions .schedule{font-size:.86rem}
+ body .studio-home .actions .btn{gap:6px;padding-inline:10px}
+}
+@media(max-width:360px){
+ body .studio-home .actions .schedule{min-height:35px}
+ body .studio-home .actions{align-items:center;flex-direction:column}
+}
+
+
+@media(max-width:680px){
+  body .studio-home .actions{display:grid;grid-template-columns:1.13fr 1fr;width:100%;gap:8px;align-items:start}
+  body .studio-home .actions .schedule{font-size:.87rem;justify-content:center;text-align:center;line-height:1.3}
+  body .studio-home .actions .btn{width:100%;padding-inline:7px;gap:8px;font-size:.95rem}
+  body .studio-home .actions small{font-size:.75rem;text-align:center}
+  body .studio-home .hero::before{width:76px}
+  body .studio-home .hero::after{width:55px}
+  body .studio-home .hero{padding-block:46px 39px}
+  body .hero .herotext .eyebrow b{display:none}
+}
+@media(max-width:359px){
+  body .studio-home .actions .signup:after{display:none}
+  body .studio-home .actions .schedule{min-height:48px}
+}
+body #main .portrait-list img{height:min(62vh,600px)}
+body .studio-home #announcements .directory-card:not(:has(img)){display:block;padding:18px}

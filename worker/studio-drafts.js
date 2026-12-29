@@ -29,7 +29,7 @@ function draftTarget(name,input) {
 }
 
 function newDraftKey(name,key) {
-  const prefix={events:'event',teachers:'teacher',schedule:'lesson'}[name];
+  const prefix={events:'event',teachers:'teacher',schedule:'lesson',courses:'course',reviews:'review'}[name];
   if (!key || !new RegExp('^'+prefix+'-[a-f0-9]{14}$').test(key)) {
     throw new HttpError(400,'Не удалось создать черновик. Откройте форму ещё раз.');
   }
@@ -104,6 +104,7 @@ async function studioDraftPreview(env,url) {
     } else {
       draftItem.title ||= 'Без названия';
       if (name==='events') page=eventPath(draftItem);
+      else if(name==='courses'||name==='reviews') page=extraPath(name,draftItem);
       else {
         page='/pages/raspisanie';
         collection.previewDay=draftItem.day;

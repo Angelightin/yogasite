@@ -1,4 +1,4 @@
-const STUDIO_NAMES = ['events','teachers','schedule','images'];
+const STUDIO_NAMES = ['events','teachers','schedule','images','courses','reviews'];
 const DAY_NAMES = ['','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const DAY_SHORT = ['','Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const RU_DATE = new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
@@ -64,6 +64,15 @@ function studioRecord(name,input,existing,id,draft=false) {
   const image = ()=>({
     image:safeValue(fieldText(input.image,1600),'image'),alt:fieldText(input.alt,220)
   });
+  if (name==='reviews') {
+    const video=fieldText(input.video,150);
+    const description=fieldText(input.description,12000);
+    if(video && !/^\/media\/[a-f0-9-]{36}\.mp4$/.test(video)) throw new HttpError(400,'Выберите загруженное видео MP4.');
+    if(!draft&&!video&&!description) throw new HttpError(400,'Добавьте текст или видео отзыва.');
+    return {...status,title:fieldText(input.title,120,!draft),description,video};
+  }
+  if(name==='courses') return {...status,...image(),title:fieldText(input.title,150,!draft),
+    summary:fieldText(input.summary,350),description:fieldText(input.description,16000,!draft)};
   if (name==='events') return {...status,...image(),
     title:fieldText(input.title,180,!draft), description:fieldText(input.description,16000,!draft),
     date:calendarDate(input.date),...studioHours(input,false,draft),
@@ -72,7 +81,9 @@ function studioRecord(name,input,existing,id,draft=false) {
   if (name==='teachers') {
     const order=Number(input.order ?? 50);
     if (!Number.isInteger(order) || order<0 || order>999) throw new HttpError(400,'Порядок должен быть числом от 0 до 999.');
-    return {...status,...image(),order,
+    const gallery=Array.isArray(input.gallery)?input.gallery:[];
+    if(gallery.length>20) throw new HttpError(400,'Можно добавить до 20 дополнительных фотографий.');
+    return {...status,...image(),order,gallery:[...new Set(gallery.map(url=>safeValue(fieldText(url,1600,true),'image')))],
       name:fieldText(input.name,120,!draft),fullName:fieldText(input.fullName,160),
       specialty:fieldText(input.specialty,160,!draft),summary:fieldText(input.summary,1600),
       bio:fieldText(input.bio,16000), experience:fieldText(input.experience,7000),
@@ -84,7 +95,7 @@ function studioRecord(name,input,existing,id,draft=false) {
   const day=date ? 0 : Number(input.day);
   if (!date && (!Number.isInteger(day) || day<1 || day>7)) throw new HttpError(400,'Выберите день недели или дату.');
   const program=fieldText(input.program,360);
-  if (program && !studioSeed.programs.some(p=>p.url===program)) throw new HttpError(400,'Выберите программу из списка.');
+  if (program && !/^\/pages\/programms\/course-[0-9a-f]{14}$/.test(program) && !studioSeed.programs.some(p=>p.url===program)) throw new HttpError(400,'Выберите программу из списка.');
   const teacher=fieldText(input.teacher,90);
   if (teacher && !/^[a-z0-9-]{1,90}$/.test(teacher)) throw new HttpError(400,'Выберите преподавателя из списка.');
   return {...status,title:fieldText(input.title,180,!draft), description:fieldText(input.description,2400),
@@ -127,7 +138,7 @@ async function saveStudio(env,name,input) {
     } else {
       if ((id && index<0 && !saved) || items[index]?.deleted) throw notFound();
       if (!input.item || typeof input.item!=='object') throw new HttpError(400,'Проверьте поля и попробуйте ещё раз.');
-      const prefix={events:'event',teachers:'teacher',schedule:'lesson'}[name];
+      const prefix={events:'event',teachers:'teacher',schedule:'lesson',courses:'course',reviews:'review'}[name];
       const newid = id || prefix+'-'+crypto.randomUUID().replace(/-/g,'').slice(0,14);
       const record=studioRecord(name,input.item,items[index],newid);
       if (index>=0) items[index]=record;
@@ -249,16 +260,19 @@ function publicEventCard(item) {
     +'<h3>'+escapeHtml(item.title)+'</h3><p>'+escapeHtml(item.description.length>210 ? item.description.slice(0,207)+'…' : item.description)+'</p></div></a>';
 }
 
+function pastEvent(item) {
+  return item.archived || (item.date && Date.now()>Date.parse(item.date+'T'+(item.end||'23:59')+':59+05:00'));
+}
 function eventBand(items,home=false) {
-  const active=visibleItems(items).filter(item=>!item.archived).sort((a,b)=>(a.date || '9999').localeCompare(b.date || '9999'));
-  const archive=visibleItems(items).filter(item=>item.archived).reverse();
+  const active=visibleItems(items).filter(item=>!pastEvent(item)).sort((a,b)=>(a.date || '9999').localeCompare(b.date || '9999'));
+  const archive=visibleItems(items).filter(item=>pastEvent(item)).reverse();
   if (home) {
-    const cards=(active.length ? active : archive).slice(0,4).map(publicEventCard).join('');
-    return '<section id="announcements" class="homeband"><div class="wrap"><div class="sectionbar"><div><h2>Мероприятия <em>студии</em></h2></div>'
-      +studioLink('/pages/novosti','Все мероприятия')+'</div>'
-      +(cards ? '<div class="directory-grid">'+cards+'</div>' : '<p>Новые мероприятия появятся здесь.</p>')+'</div></section>';
+    const cards=active.map(publicEventCard).join('');
+    return '<section id="announcements" class="homeband"><div class="wrap"><div class="sectionbar"><div><h2>Анонсы <em>студии</em></h2></div>'
+      +studioLink('/pages/novosti','Все анонсы')+'</div>'
+      +(cards ? '<div class="directory-grid">'+cards+'</div>' : '<div class="next-events"><div><h3>Планируете первый визит?</h3><p>Даты новых встреч появятся здесь. Пока можно выбрать регулярное занятие или записаться на пробное за 350 ₽.</p></div><a class="btn" href="/pages/zapis">Записаться</a></div>')+'</div></section>';
   }
-  return '<section class="wrap interior-hero"><div><h1>Мероприятия <em>студии</em></h1></div></section>'
+  return '<section class="wrap interior-hero"><div><h1>Анонсы <em>студии</em></h1></div></section>'
     +'<section class="wrap page-section">'+(active.length ? '<div class="directory-grid">'+active.map(publicEventCard).join('')+'</div>'
       : '<p>Новых мероприятий пока нет.</p>')+'</section>'
     +(archive.length ? '<section class="homeband warm"><div class="wrap"><h2>Архив</h2><div class="directory-grid">'+archive.map(publicEventCard).join('')+'</div></div></section>' : '');
@@ -266,11 +280,11 @@ function eventBand(items,home=false) {
 
 function eventDetail(item) {
   return '<section class="wrap interior-hero'+(item.image ? ' interior-hero--split' : '')+'"><div class="crumbs">'+studioLink('/pages/novosti','Мероприятия','')+'</div>'
-    +'<div><p class="eyebrow">'+escapeHtml([item.archived?'Архив':'Мероприятие',formatEvent(item)].filter(Boolean).join(' · '))+'</p>'
+    +'<div><p class="eyebrow">'+escapeHtml([pastEvent(item)?'Архив':'Мероприятие',formatEvent(item)].filter(Boolean).join(' · '))+'</p>'
     +'<h1>'+escapeHtml(item.title)+'</h1></div>'+studioImg(item,'interior-hero__image')+'</section>'
     +'<section class="homeband warm"><div class="wrap"><div class="readable">'+studioText(item.description)+'</div>'
-    +'<div class="page-actions">'+studioLink('/pages/novosti','Все мероприятия')
-    +(item.archived?'':studioLink('/pages/zapis?'+new URLSearchParams({program:item.title,time:formatEvent(item)}),'Записаться','btn'))+'</div></div></section>';
+    +'<div class="page-actions">'+studioLink('/pages/novosti','Все анонсы')
+    +(pastEvent(item)?'':studioLink('/pages/zapis?'+new URLSearchParams({program:item.title,time:formatEvent(item)}),'Записаться','btn'))+'</div></div></section>';
 }
 
 function teamItems(items) {
@@ -284,18 +298,23 @@ function teamBand(items,home=false) {
   return '<section class="homeband"'+(home?' id="instructors"':'')+'><div class="wrap"><div class="sectionbar"><div><h2>'
     +(home?'Преподаватели <em>студии</em>':'Наши <em>преподаватели</em>')+'</h2></div>'
     +(home?studioLink('/teachers','Все преподаватели'):'')+'</div>'
-    +(cards ? '<div class="'+(home?'home-team':'directory-grid')+'">'+cards+'</div>' : '<p>Список преподавателей обновляется.</p>')
+    +(cards ? '<div class="'+(home?'home-team':'directory-grid teacher-list')+'">'+cards+'</div>' : '<p>Список преподавателей обновляется.</p>')
     +'</div></section>';
 }
 
+function teacherGallery(item) {
+  const photos=[...new Set([item.image,...(item.gallery||[])].filter(Boolean))];
+  if(!photos.length)return '';
+  return '<div class="portrait-list">'+photos.map((src,i)=>studioImg({image:src,alt:i ? item.name+' · '+(i+1) : item.alt||item.name})).join('')+'</div>';
+}
 function teacherDetail(item) {
   const sections=[['Опыт',item.experience],['О преподавателе',item.bio],['Специализация',item.expertise],
     ['Сертификация',item.certificates],['Образование',item.education]];
   const story=sections.filter(([,body])=>body).map(([title,body])=>'<section class="studio-profile-block"><h3>'+title+'</h3>'+studioText(body)+'</section>').join('');
-  return '<section class="wrap interior-hero'+(item.image?' interior-hero--split':'')+'"><div class="crumbs">'+studioLink('/teachers','Преподаватели','')+'</div>'
+  return '<section class="wrap interior-hero'+(item.image||item.gallery?.length?' interior-hero--split':'')+'"><div class="crumbs">'+studioLink('/teachers','Преподаватели','')+'</div>'
     +'<div><p class="eyebrow">'+escapeHtml(item.specialty)+'</p><h1>'+escapeHtml(item.fullName || item.name)+'</h1>'
     +(item.summary?'<p class="intro">'+escapeHtml(item.summary)+'</p>':'')
-    +'<div class="page-actions">'+studioLink('/pages/raspisanie','Выбрать занятие','btn')+'</div></div>'+studioImg(item,'interior-hero__image')+'</section>'
+    +'<div class="page-actions">'+studioLink('/pages/raspisanie','Выбрать занятие','btn')+'</div></div>'+teacherGallery(item)+'</section>'
     +(story?'<section class="homeband warm"><div class="wrap readable">'+story+'</div></section>':'');
 }
 
@@ -317,7 +336,7 @@ function lessonRow(item,teachers) {
     +(teacher?studioLink(teacherPath(teacher),teacher.name,'teacher-link'):'Уточняется')+'</span>'+studioLink(target,'Записаться','btn')+'</div>';
 }
 
-function scheduleBand(items, teachers, home=false, preferredDay=0) {
+function scheduleBand(items, teachers, home=false, preferredDay=0, courses=[]) {
   const visible = visibleItems(items);
   const staff = teamItems(teachers);
   const dated=visible.filter(item=>item.date).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
@@ -334,7 +353,7 @@ function scheduleBand(items, teachers, home=false, preferredDay=0) {
       +(slots.length?slots.map(item=>lessonRow(item,staff)).join('')+'<p class="warm-panel" data-schedule-empty hidden>По выбранным фильтрам занятий нет.</p>':'<p class="warm-panel">В этот день занятий нет.</p>')+'</div>';
   }).join('');
   const selectors=home?'':[
-    ['class','Класс','Все классы',studioSeed.programs.map(p=>[p.url,p.label])],
+    ['class','Класс','Все классы',[...studioSeed.programs.map(p=>[p.url,p.label]),...visibleItems(courses).map(p=>[extraPath('courses',p),p.title])]],
     ['duration','Длительность','Любая длительность',[...new Set(visible.map(lessonDuration).filter(Boolean))].sort((a,b)=>a-b).map(n=>[n,n+' мин'])],
     ['teacher','Преподаватель','Все преподаватели',staff.map(p=>[teacherPath(p),p.name])]
   ].map(([key,title,initial,choices])=>'<label>'+title+'<select aria-label="'+title+'" data-schedule-filter="'+key+'"><option value="">'+initial+'</option>'
@@ -348,13 +367,43 @@ function scheduleBand(items, teachers, home=false, preferredDay=0) {
     +singles+'</div></section>';
 }
 
+function extraPath(name,item) {
+  return (name==='courses'?'/pages/programms/':'/pages/review/')+item.id;
+}
+function extraCard(name,item) {
+  const course=name==='courses';
+  const summary=course ? item.summary||item.description : item.description;
+  const excerpt=summary.length>160?summary.slice(0,157)+'…':summary;
+  const href=escapeHtml(extraPath(name,item));
+  const image=course ? studioImg(item.image?item:{image:'/assets/studio-hall.webp'}) : '';
+  const player=item.video ? '<video controls playsinline preload="none" aria-label="Видеоотзыв" src="'+escapeHtml(item.video)+'"></video>':'';
+  return '<article class="extra-entry">'+player+'<a href="'+href+'">'+image+'<div><h3>'+escapeHtml(item.title)+'</h3><p>'+escapeHtml(excerpt)+'</p><span class="textlink">'+(course?'О программе':'Открыть отзыв')+'</span></div></a></article>';
+}
+function extraDetail(name,item) {
+  const course=name==='courses';
+  return '<section class="wrap page-section record-page">'+studioLink(course?'/pages/programms':'/pages/review',course?'Все программы':'Все отзывы')
+    +'<h1>'+escapeHtml(item.title)+'</h1>'+studioImg(item)
+    +(item.video?'<video aria-label="Видеоотзыв" controls playsinline preload="metadata" src="'+escapeHtml(item.video)+'"></video>':'')
+    +'<div class="readable">'+studioText(item.description)+'</div>'
+    +(course?studioLink('/pages/zapis?'+new URLSearchParams({program:item.title}),'Записаться','btn'):'')+'</section>';
+}
+function extraSections(key,studio) {
+  if(!studio) return '';
+  let html='';
+  for(const name of ['courses','reviews']){
+    if(key!=='/' && key!==(name==='courses'?'/pages/programms':'/pages/review'))continue;
+    const items=visibleItems(studio[name].items).reverse();
+    if(items.length)html+='<div class="wrap extra-grid" data-collection="'+name+'">'+items.map(item=>extraCard(name,item)).join('')+'</div>';
+  }
+  return html;
+}
 function studioPage(key,studio) {
   const special={
     replace:new Map(),main:null,label:null,record:false,missing:false
   };
   const events=studio.events.items;
   const teachers=studio.teachers.items;
-  if (studio.events.committed) {
+  if (studio.events) {
     if (key==='/') special.replace.set('block-announcements-1',eventBand(events,true));
     else if (key==='/pages/novosti' || key==='/pages/novosti/kategoriya/obshchie') special.main=eventBand(events);
     else if (key.startsWith('/pages/novosti/')) {
@@ -378,7 +427,14 @@ function studioPage(key,studio) {
   }
   if (studio.schedule.committed || studio.teachers.committed) {
     if (key==='/') special.replace.set('block-agenda-1',scheduleBand(studio.schedule.items,teachers,true));
-    if (key==='/pages/raspisanie') special.main=scheduleBand(studio.schedule.items,teachers,false,studio.schedule.previewDay);
+    if (key==='/pages/raspisanie') special.main=scheduleBand(studio.schedule.items,teachers,false,studio.schedule.previewDay,studio.courses.items);
+  }
+  for(const name of ['courses','reviews']){
+    const item=studio[name].items.find(x=>extraPath(name,x)===key);
+    if(item){
+      special.record=true;special.missing=item.hidden||item.deleted;
+      special.main=extraDetail(name,item);special.label=item.title;
+    }
   }
   return special;
 }

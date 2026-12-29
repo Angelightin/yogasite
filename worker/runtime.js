@@ -451,14 +451,18 @@ async function contentPage(env, key, draftKey = '', studioPreview = null) {
   let output = renderPage(baseDefinition(key,row?.label || special?.label),{
     page,header:take('@header'),footer:take('@footer'),theme:take('@theme')
   },Boolean(draftKey),special);
-  if (studio) output=applyStudioImages(output,studio.images.items);
+  if (studio) {
+    const additions=extraSections(key,studio);
+    if(additions)output=output.replace('<main id="main">',()=>'<main id="main">'+additions);
+    output=applyStudioImages(output,studio.images.items);
+  }
   if (key==='/' && env.MEDIA) {
     try {
       const urls=await env.MEDIA.get('home-banner','json');
       if (urls?.length) {
         const media=urls.map((url,i)=>url.endsWith('.mp4')
-          ? '<video playsinline controls preload="metadata" aria-label="Видео студии" src="'+escapeHtml(url)+'"></video>'
-          : '<img alt="Студия йоги, фото '+(i+1)+'" src="'+escapeHtml(url)+'">').join('');
+          ? '<video playsinline controls preload="none" aria-label="Видео студии" src="'+escapeHtml(url)+'"></video>'
+          : '<img loading="'+(i?'lazy':'eager')+'" alt="Студия йоги, фото '+(i+1)+'" src="'+escapeHtml(url)+'">').join('');
         output=output.replace('<main id="main">',()=>'<main id="main"><div class="studio-cover">'+media+'</div>');
       }
     } catch (error) { console.error('Banner unavailable',error.message); }
@@ -566,13 +570,13 @@ async function cmsApi(request, url, env) {
   const read = request.method === 'GET';
   if (!read) assertSameOrigin(request,url);
   await initializeDatabase(db(env));
-  if(route==='/api/cms/banner-upload' && request.method==='POST') return json(await uploadMedia(request,env,true),201);
+  if((route==='/api/cms/banner-upload'||route==='/api/cms/review-upload') && request.method==='POST') return json(await uploadMedia(request,env,true),201);
   if(route==='/api/cms/banner'){
     if(read) return json({urls:await env.MEDIA.get('home-banner','json')||[]});
     if(request.method==='POST'){
       const {urls}=await readJson(request);
-      if(!Array.isArray(urls)||urls.length>8||urls.some(u=>typeof u!=='string'||!/^\/media\/[a-f0-9-]{36}\.(?:png|jpg|webp|gif|mp4)$/.test(u)))
-        throw new HttpError(400,'Выберите до восьми файлов для баннера.');
+      if(!Array.isArray(urls)||urls.length>30||urls.some(u=>typeof u!=='string'||!/^\/media\/[a-f0-9-]{36}\.(?:png|jpg|webp|gif|mp4)$/.test(u)))
+        throw new HttpError(400,'Выберите до 30 файлов для баннера.');
       await env.MEDIA.put('home-banner',JSON.stringify(urls));
       return json({urls});
     }
@@ -618,7 +622,7 @@ async function routeRequest(request, env) {
     return getAsset(path) || htmlResponse('Файл не найден.',404);
   }
   if (path.startsWith('/media/')) return publicMedia(path,env,request);
-  if (path === '/style.css' || path === '/app.js' || path.startsWith('/assets/')) return env.ASSETS.fetch(request);
+  if (path === '/studio-leaves.svg' || path === '/studio-calendar.svg' || path === '/style.css' || path === '/app.js' || path.startsWith('/assets/')) return env.ASSETS.fetch(request);
   await initializeDatabase(db(env));
   return htmlResponse(await contentPage(env,cleanRoute(path)));
 }
